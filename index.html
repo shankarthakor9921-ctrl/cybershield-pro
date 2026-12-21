@@ -1,13 +1,803 @@
-Warning: truncated output (original token count: 22123)
-Total output lines: 803
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a111b">
-  <meta name="desc…22023 tokens truncated…<button class="button subtle" type="button" data-dialog-close>Cancel</button><button class="button primary" id="dialog-save" type="submit">Save record</button></div></form></dialog>
+  <meta name="description" content="CyberShield security operations workspace — local-first analysis and incident tracking.">
+  <title>CyberShield Pro — Security Operations</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+      <div class="side-scroll">
+        <p class="side-label">WORKSPACE</p>
+        <nav class="side-nav" id="side-nav">
+          <button class="nav-item" data-view="dashboard"><span>▦</span>Master Dashboard</button>
+          <button class="nav-item" data-view="events"><span>◉</span>Security Events</button>
+          <button class="nav-item" data-view="threat"><span>⌕</span>Threat Detection</button>
+          <button class="nav-item" data-view="phishing"><span>✉</span>Phishing Detection</button>
+          <button class="nav-item" data-view="url"><span>↗</span>URL Security</button>
+          <button class="nav-item" data-view="hash"><span>⌗</span>File Hash Analyzer</button>
+          <button class="nav-item" data-view="ip"><span>◎</span>IP Reputation</button>
+          <button class="nav-item" data-view="logs"><span>≋</span>Log Analyzer</button>
+          <button class="nav-item" data-view="alerts"><span>⚠</span>Alerts</button>
+          <button class="nav-item" data-view="vulnerabilities"><span>⬡</span>Vulnerabilities</button>
+          <button class="nav-item" data-view="incidents"><span>⚑</span>Incident Response</button>
+          <button class="nav-item" data-view="assets"><span>▣</span>Asset Management</button>
+          <button class="nav-item" data-view="intel"><span>⌁</span>Threat Intelligence</button>
+          <button class="nav-item" data-view="reports"><span>▤</span>Reports</button>
+        </nav>
+        <p class="side-label side-label-lower">PREFERENCES</p>
+        <nav class="side-nav"><button class="nav-item" data-view="settings"><span>⚙</span>Settings</button></nav>
+      </div>
+      <div class="side-status" aria-label="Workspace status">
+        <span class="live-dot" id="workspace-status-dot"></span>
+        <span class="side-status-copy"><b>Local workspace active</b><small id="workspace-status-detail">Records remain in this browser</small></span>
+        <button class="side-backup-button" type="button" data-action="export-backup" aria-label="Download workspace backup" title="Download workspace backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-expanded="false">☰</button>
+        <a class="topbar-brand" href="#dashboard" data-view="dashboard"><span class="brand-mark">C</span><span><b>CYBERSHIELD</b><small>PRO · SECURITY OPERATIONS</small></span></a>
+        <div class="topbar-current"><span>Security Operations</span><i>/</i><b id="breadcrumb-current">Master Dashboard</b></div>
+        <div class="operator">
+          <div class="header-alert-wrap" id="header-alert-wrap">
+            <button class="header-alert-button" id="header-alert-button" type="button" data-action="header-alerts-toggle" aria-label="Active alerts: 0" aria-expanded="false" aria-controls="header-alert-panel" title="Active alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b class="header-alert-count" id="header-alert-count" hidden>0</b></button>
+            <section class="header-alert-panel" id="header-alert-panel" aria-label="Recent active alerts" hidden>
+              <div class="header-alert-heading"><strong>Active alerts</strong><button class="mini-button" type="button" data-view="alerts">Open all</button></div>
+              <div id="header-alert-list"></div>
+            </section>
+          </div>
+          <span class="local-pill"><i></i> LOCAL WORKSPACE</span>
+          <span class="operator-name" id="operator-name">Local operator</span>
+        </div>
+      </header>
+      <main class="content" id="main-content" tabindex="-1">
+        <section class="view" id="view-dashboard" data-title="Master Dashboard" aria-labelledby="dashboard-heading">
+          <div class="page-heading dashboard-heading">
+            <div><p class="eyebrow">CYBERSHIELD PRO / LOCAL OPERATIONS</p><h1 id="dashboard-heading">Master Dashboard</h1>
+              <p class="subheading">A live summary of security records and analysis completed in this browser.</p></div>
+            <div class="dashboard-heading-actions"><span class="dashboard-source">LOCAL RECORDS</span><button class="button subtle" type="button" data-action="dashboard-refresh">Refresh summary</button><button class="button primary" type="button" data-action="add-event">＋ Add event</button></div>
+          </div>
+          <p class="dashboard-scope">Counts update when local records change. This dashboard does not monitor devices, networks, or external threat feeds.</p>
+          <div class="dashboard-kpi-grid" aria-label="Security workspace totals">
+            <article class="dashboard-kpi"><span>Stored records</span><strong id="dashboard-stat-records">0</strong><small>Events and observations</small></article>
+            <article class="dashboard-kpi"><span>Active alerts</span><strong id="dashboard-stat-alerts">0</strong><small>Open or acknowledged</small></article>
+            <article class="dashboard-kpi"><span>Critical alerts</span><strong id="dashboard-stat-critical">0</strong><small>Require priority review</small></article>
+            <article class="dashboard-kpi"><span>Open incidents</span><strong id="dashboard-stat-incidents">0</strong><small>Cases not resolved</small></article>
+            <article class="dashboard-kpi"><span>Tracked assets</span><strong id="dashboard-stat-assets">0</strong><small>Local inventory records</small></article>
+            <article class="dashboard-kpi"><span>Open vulnerabilities</span><strong id="dashboard-stat-vulnerabilities">0</strong><small>Findings not remediated</small></article>
+          </div>
+          <div class="dashboard-overview-grid">
+            <article class="panel dashboard-panel">
+              <div class="panel-heading"><div><h2>Active alert severity</h2><p>Counts from saved alerts in this browser</p></div><button type="button" class="mini-button" data-view="alerts">Review alerts →</button></div>
+              <div class="dashboard-severity-list" id="dashboard-severity-breakdown" aria-live="polite"></div>
+              <p class="dashboard-updated">Summary refreshed <time id="dashboard-refresh-time">—</time></p>
+            </article>
+            <article class="panel dashboard-panel dashboard-status-panel">
+              <div class="panel-heading"><div><h2>Workspace status</h2><p>Data source and analysis scope</p></div><span class="dashboard-status-pill"><i></i> BROWSER-LOCAL</span></div>
+              <div class="dashboard-status-list"><div><span>Event records</span><strong id="dashboard-status-events">0</strong></div><div><span>Indicators saved</span><strong id="dashboard-status-indicators">0</strong></div><div><span>Incidents tracked</span><strong id="dashboard-status-incidents">0</strong></div><div><span>Assets inventoried</span><strong id="dashboard-status-assets">0</strong></div></div>
+              <p class="dashboard-scope-note">Analysis runs only on evidence you provide to a tool. No background scan or external lookup is connected.</p>
+            </article>
+          </div>
+          <div class="dashboard-overview-grid dashboard-records-grid">
+            <article class="panel dashboard-panel">
+              <div class="panel-heading"><div><h2>Recent security records</h2><p>Latest observations and saved events</p></div><button type="button" class="mini-button" data-view="events">Open events →</button></div>
+              <div class="table-wrap dashboard-table-wrap" id="dashboard-recent-events"></div>
+            </article>
+            <article class="panel dashboard-panel">
+              <div class="panel-heading"><div><h2>Recent workspace activity</h2><p>Actions recorded by this browser</p></div></div>
+              <div class="dashboard-activity-list" id="dashboard-recent-activity"></div>
+            </article>
+          </div>
+          <article class="panel dashboard-tools-panel">
+            <div class="panel-heading"><div><h2>Open a workspace tool</h2><p>Go directly to an analysis or operations page</p></div></div>
+            <div class="dashboard-tool-grid">
+              <button type="button" data-view="threat"><span>⌕</span><b>Threat Detection</b><small>Review supplied security evidence</small></button>
+              <button type="button" data-view="phishing"><span>✉</span><b>Phishing Detection</b><small>Inspect messages and website details</small></button>
+              <button type="button" data-view="url"><span>↗</span><b>URL Security</b><small>Analyze a submitted URL</small></button>
+              <button type="button" data-view="hash"><span>⌗</span><b>File Hash Analyzer</b><small>Hash and compare selected files</small></button>
+              <button type="button" data-view="ip"><span>◎</span><b>IP Reputation</b><small>Review local IP evidence</small></button>
+              <button type="button" data-view="logs"><span>≋</span><b>Log Analyzer</b><small>Parse supplied logs</small></button>
+              <button type="button" data-view="vulnerabilities"><span>⬡</span><b>Vulnerabilities</b><small>Track findings and remediation</small></button>
+              <button type="button" data-view="incidents"><span>⚑</span><b>Incident Response</b><small>Manage incident cases</small></button>
+              <button type="button" data-view="assets"><span>▣</span><b>Asset Management</b><small>Maintain a local inventory</small></button>
+              <button type="button" data-view="intel"><span>⌁</span><b>Threat Intelligence</b><small>Manage supplied indicators</small></button>
+              <button type="button" data-view="alerts"><span>⚠</span><b>Alerts</b><small>Review saved alert records</small></button>
+              <button type="button" data-view="reports"><span>▤</span><b>Reports</b><small>Export browser-local records</small></button>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-events" data-title="Security Events">
+          <div class="page-heading">
+            <div><p class="eyebrow">OPERATIONS / EVENT REGISTER</p><h1>Security Events</h1>
+              <p class="subheading">Review saved findings and local analysis activity in time order.</p></div>
+            <div class="event-actions"><button class="button subtle" type="button" data-export="events">Export full history CSV</button><button class="button primary" type="button" data-action="add-event">＋ Add event</button></div>
+          </div>
+          <div class="event-summary-grid" aria-label="Event monitoring summary">
+            <article><span>Total records</span><strong id="event-stat-total">0</strong></article>
+            <article><span>Active alerts</span><strong id="event-stat-active">0</strong></article>
+            <article><span>File checks</span><strong id="event-stat-file">0</strong></article>
+            <article><span>IP reviews</span><strong id="event-stat-ip">0</strong></article>
+            <article><span>Threat reviews</span><strong id="event-stat-threat">0</strong></article>
+          </div>
+          <article class="panel event-panel">
+            <div class="panel-heading"><div><h2>Event monitoring and history</h2><p id="event-history-note">Operator-entered events and checks completed in this browser.</p></div>
+              <button type="button" class="mini-button" id="event-reset">Reset filters</button>
+            </div>
+            <div class="event-filters">
+              <label>Search events<input id="event-search" type="search" autocomplete="off" placeholder="Title, tool, IP, file or notes"></label>
+              <label>Category<select id="event-category"><option value="all">All categories</option><option value="threat">Threat</option><option value="phishing">Phishing</option><option value="malware">Malware</option><option value="ip">IP</option><option value="file">File</option><option value="log">Log</option><option value="general">General</option></select></label>
+              <label>Record status<select id="event-status"><option value="all">All statuses</option><option value="open">Open alert</option><option value="acknowledged">Acknowledged</option><option value="resolved">Resolved</option><option value="observed">Observed activity</option></select></label>
+            </div>
+            <p class="event-count" id="event-count" role="status"></p>
+            <div id="events-table" class="table-wrap"></div>
+            <div class="event-pager" id="event-pager" hidden><button class="button subtle" type="button" id="event-previous">Previous</button><span id="event-page"></span><button class="button subtle" type="button" id="event-next">Next</button></div>
+            <p class="muted-note">The page records checks that you run in this site. It cannot observe other apps, endpoints or network traffic on its own.</p>
+          </article>
+        </section>
+
+        <section class="view" id="view-threat" data-title="Threat Detection">
+          <div class="page-heading"><div><p class="eyebrow">DETECTION / LOCAL ANALYSIS</p><h1>Threat Detection</h1><p class="subheading">Review authorized logs, file indicators, suspicious behavior and possible sensitive-data exposure. This page analyzes only what you provide.</p></div></div>
+          <div class="tool-grid">
+            <article class="panel tool-card threat-analysis-card">
+              <div class="panel-heading"><h2>1 · Attack behavior and source triage</h2><span class="badge" data-scan-limit="log">LOG-BASED · MAX 2 MB</span></div>
+              <p class="tool-description">Paste authorized JSONL, CSV or log lines. Detect repeated authentication failures, password-spray patterns, success after repeated failures, and local IOC matches. The tool identifies indicators and behavior in the logs; it cannot identify a real-world person.</p>
+              <label for="threat-log-input">Paste authentication or security logs</label><textarea id="threat-log-input" rows="7" maxlength="2000000" spellcheck="false" placeholder="2026-12-19T10:01:00Z host=workstation-01 user=alex src=203.0.113.8 event=4625 status=failed&#10;2026-12-19T10:02:00Z host=workstation-01 user=alex src=203.0.113.8 event=4625 status=failed&#10;2026-12-19T10:03:00Z host=workstation-01 user=alex src=203.0.113.8 event=4625 status=failed&#10;2026-12-19T10:04:00Z host=workstation-01 user=alex src=203.0.113.8 event=4625 status=failed&#10;2026-12-19T10:05:00Z host=workstation-01 user=alex src=203.0.113.8 event=4625 status=failed&#10;2026-12-19T10:06:00Z host=workstation-01 user=alex src=203.0.113.8 event=4624 status=success"></textarea>
+              <div class="threat-controls">
+                <div><label for="threat-window">Correlation window</label><select id="threat-window"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div>
+                <div><label for="threat-fail-threshold">Failed sign-in threshold</label><input id="threat-fail-threshold" type="number" min="3" max="50" value="5"></div>
+              </div>
+              <div class="button-row"><button class="button primary" data-action="detect-attacks">Analyze attack indicators</button><button class="button subtle" data-action="clear-attack-logs">Clear</button><button class="button subtle" data-action="export-attack-report">Export JSON</button><button class="button subtle" data-action="record-attack-alerts">Record alert</button></div>
+              <div id="threat-attack-result" class="result-box" aria-live="polite">Attack-behavior findings will appear here.</div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>2 · Virus / malware file indicators</h2><span class="badge" data-scan-limit="file">LOCAL · MAX 25 MB</span></div>
+              <p class="tool-description">Hash the selected file, compare it with your local indicators, inspect common signatures and flag risky extensions or known test signatures. This is not an antivirus engine and cannot certify a file clean.</p>
+              <label for="threat-file-input">Choose a file for local inspection</label><input id="threat-file-input" type="file"><p class="muted-note">The file stays in browser memory; it is not executed, uploaded, or retained.</p>
+              <div class="button-row"><button class="button primary" data-action="scan-file">Inspect file</button><button class="button subtle" data-action="record-file-alert">Record alert</button></div>
+              <div id="threat-file-result" class="result-box" aria-live="polite">File signature, extension, SHA-256 and local indicator results will appear here.</div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>3 · Suspicious activity review</h2><span class="badge">LOCAL EVENT RULES</span></div>
+              <p class="tool-description">Review supplied endpoint or network events for suspicious scripting, security-tool tampering, privilege changes, persistence clues, and execution followed by network activity.</p>
+              <label for="suspicious-input">Paste authorized event or activity records</label><textarea id="suspicious-input" rows="7" maxlength="2000000" spellcheck="false" placeholder="2026-12-19T10:15:00Z host=server-02 user=alex process=powershell.exe event=process-start message=encodedcommand&#10;2026-12-19T10:16:00Z host=server-02 user=alex dst=198.51.100.25 event=network-connect"></textarea>
+              <div class="button-row"><button class="button primary" data-action="analyze-suspicious">Review suspicious activity</button><button class="button subtle" data-action="clear-suspicious">Clear</button><button class="button subtle" data-action="export-suspicious-report">Export JSON</button><button class="button subtle" data-action="record-suspicious-alerts">Record alert</button></div>
+              <div id="suspicious-result" class="result-box" aria-live="polite">Activity review findings will appear here.</div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>4 · Data exposure and secret check</h2><span class="badge">LOCAL · NO RETENTION</span></div>
+              <p class="tool-description">Check pasted text for likely passwords, API tokens, private-key headers, JWTs and payment-card-like numbers. Matching values are masked and are not saved.</p>
+              <label for="data-protection-input">Paste a small authorized text or log excerpt</label><textarea id="data-protection-input" rows="7" maxlength="2000000" spellcheck="false" placeholder="Paste text to check for exposed credentials or sensitive values. Avoid submitting unrelated personal information."></textarea>
+              <div class="button-row"><button class="button primary" data-action="scan-sensitive-data">Check for exposure</button><button class="button subtle" data-action="clear-sensitive-data">Clear</button><button class="button subtle" data-action="record-data-alert">Record summary alert</button></div>
+              <div id="data-protection-result" class="result-box" aria-live="polite">Sensitive-data findings will appear here. Matched values will be masked.</div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>5 · Local alert center</h2><span class="badge">OPERATOR-CONTROLLED</span></div>
+              <p class="tool-description">Analysis findings become workspace alerts only when you select a “Record alert” action. Saved alerts contain a short summary, not raw log lines or detected secret values.</p>
+              <div id="threat-alert-feed" class="activity-list"><div class="empty-message">No Threat Detection alerts recorded yet.</div></div>
+              <div class="button-row"><button class="button subtle" data-view="alerts">Open all alerts</button></div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>Scope and limitations</h2><span class="badge">HONEST RESULTS</span></div>
+              <ul class="url-guidance"><li>Source IP or account indicators can help trace activity in logs; they do not identify the person behind it.</li><li>Real antivirus needs a maintained scanning engine or trusted service. Local hash/signature heuristics can miss malware.</li><li>This static site cannot watch devices, block threats, encrypt files, or receive background alerts.</li><li>Use approved log sources and verify evidence before taking response actions.</li></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-phishing" data-title="Phishing Detection">
+          <div class="page-heading"><div><p class="eyebrow">MESSAGING / WEB / USER PROTECTION</p><h1>Phishing Detection</h1><p class="subheading">Separate local checks for suspicious sites, email, URLs, and exposed sensitive text. Analyze only data you are authorized to review.</p></div></div>
+          <div class="tool-grid">
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>1 · Fake website triage</h2><span class="badge">LOCAL URL SIGNALS</span></div>
+              <p class="tool-description">Check a suspected login/payment site for look-alike brand names, confusing subdomains, punycode, IP-hosting and other URL structure indicators.</p>
+              <label for="fake-site-input">Suspected website URL</label><input id="fake-site-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login">
+              <div class="button-row"><button class="button primary" data-action="detect-fake-site">Review website indicators</button><button class="button subtle" data-action="clear-fake-site">Clear</button><button class="button subtle" data-action="alert-fake-site">Record alert</button></div>
+              <div id="fake-site-result" class="result-box" aria-live="polite">Enter a URL. This tool does not visit the site or verify its ownership/content.</div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>2 · Email phishing review</h2><span class="badge">LOCAL · NO UPLOAD</span></div>
+              <p class="tool-description">Paste email headers and body to review sender/reply-to mismatch, supplied SPF/DKIM/DMARC results, social-engineering language, attachment names and embedded links.</p>
+              <label for="phishing-input">Email including original headers, if available</label><textarea id="phishing-input" rows="9" maxlength="2000000" placeholder="From: Example Sender &lt;sender@example.com&gt;&#10;Reply-To: ...&#10;Authentication-Results: ...&#10;Subject: ...&#10;&#10;Paste message body"></textarea>
+              <div class="button-row"><button class="button primary" data-action="analyze-phishing">Analyze email</button><button class="button subtle" data-action="clear-phishing">Clear</button><button class="button subtle" data-action="alert-phishing-email">Record alert</button></div>
+              <div id="phishing-result" class="result-box" aria-live="polite">Email indicators and extracted link checks appear here.</div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>3 · URL security check</h2><span class="badge">NO URL FETCH</span></div>
+              <p class="tool-description">Inspect scheme, hostname, encoding, IP literals, ports, shorteners and redirect-like parameters. URLs are never opened automatically.</p>
+              <label for="phishing-url-input">URL from a message or browser address bar</label><input id="phishing-url-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/path">
+              <div class="button-row"><button class="button primary" data-action="check-phishing-url">Check URL</button><button class="button subtle" data-action="clear-phishing-url">Clear</button><button class="button subtle" data-action="alert-phishing-url">Record alert</button></div>
+              <div id="phishing-url-result" class="result-box" aria-live="polite">Local URL structure and indicator findings appear here.</div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>4 · Sensitive-data exposure check</h2><span class="badge">MASKED · LOCAL</span></div>
+              <p class="tool-description">Check text you paste for common credential/token patterns, private-key headers, and payment-card-like numbers. This helps review a sample; it cannot prevent or monitor data leaving your device.</p>
+              <label for="phishing-data-input">Paste a small, authorized text sample</label><textarea id="phishing-data-input" rows="7" maxlength="2000000" placeholder="Avoid pasting live secrets. Use a redacted sample where possible."></textarea>
+              <div class="button-row"><button class="button primary" data-action="scan-phishing-data">Check exposure</button><button class="button subtle" data-action="clear-phishing-data">Clear</button><button class="button subtle" data-action="alert-phishing-data">Record alert</button></div>
+              <div id="phishing-data-result" class="result-box" aria-live="polite">Potential matches will be masked; raw text is not added to alerts.</div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>5 · Phishing alert center</h2><span class="badge">LOCAL WORKSPACE</span></div>
+              <p class="tool-description">Record a summary alert after reviewing a result. Alerts remain in this browser and can be handled from the main Alerts section.</p>
+              <div id="phishing-alert-feed" class="activity-list"><div class="empty-message">No phishing alerts recorded yet.</div></div>
+              <div class="button-row"><button class="button subtle" data-view="alerts">Open all alerts</button></div>
+            </article>
+            <article class="panel tool-card">
+              <div class="panel-heading"><h2>Scope and safe response</h2><span class="badge">IMPORTANT LIMITS</span></div>
+              <ul class="url-guidance"><li>These checks use your input and local indicator list; there is no live threat-intelligence feed, DNS/reputation query, or page-content inspection.</li><li>A suspicious score is a triage priority, not proof. A clean result does not establish legitimacy.</li><li>For unexpected payment or sign-in prompts, use a known official app/site or a trusted contact method; do not follow the message link.</li><li>Actual data-loss prevention requires OS, browser, email gateway or network controls with approved policy; this static website cannot block uploads or monitor other apps.</li></ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-url" data-title="URL Security">
+          <div class="page-heading"><div><p class="eyebrow">WEB / URL RISK REVIEW</p><h1>URL Security Scan</h1><p class="subheading">Five independent local URL checks. Enter the URL in the feature you want to run; the website is never opened automatically.</p></div></div>
+          <div class="tool-grid">
+            <article class="panel tool-card"><div class="panel-heading"><h2>1 · Phishing detection</h2><span class="badge">LOOK-ALIKE SIGNALS</span></div><p class="tool-description">Check for brand look-alike hostnames, Punycode, URL shorteners, credential-bait paths, and redirect parameters.</p><label for="url-phishing-input">URL to review</label><input id="url-phishing-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login"><div class="button-row"><button class="button primary" data-action="url-phishing-scan">Detect phishing clues</button><button class="button subtle" data-action="url-phishing-clear">Clear</button></div><div id="url-phishing-result" class="result-box" aria-live="polite">Phishing-related URL clues will appear here.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>2 · Malware URL detection</h2><span class="badge">URL ONLY</span></div><p class="tool-description">Review a URL for executable/download paths and known local URL/domain indicators. This does not download or inspect any file.</p><label for="url-malware-input">URL to review</label><input id="url-malware-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/download"><div class="button-row"><button class="button primary" data-action="url-malware-scan">Check malware signals</button><button class="button subtle" data-action="url-malware-clear">Clear</button></div><div id="url-malware-result" class="result-box" aria-live="polite">Malware-related URL indicators will appear here.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>3 · Website safety review</h2><span class="badge">STRUCTURE ONLY</span></div><p class="tool-description">Review HTTPS usage, hostname form, port, embedded credentials, and other URL-level safety considerations.</p><label for="url-safety-input">Website URL</label><input id="url-safety-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/"><div class="button-row"><button class="button primary" data-action="url-safety-scan">Review website safety</button><button class="button subtle" data-action="url-safety-clear">Clear</button></div><div id="url-safety-result" class="result-box" aria-live="polite">Local website-safety findings will appear here.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>4 · Blacklist check</h2><span class="badge">LOCAL IOC LIST</span></div><p class="tool-description">Compare the submitted URL, hostname and domain against active URL/domain indicators saved in Threat Intelligence.</p><label for="url-blacklist-input">URL or hostname to check</label><input id="url-blacklist-input" type="text" autocomplete="off" spellcheck="false" placeholder="https://example.com/path or example.com"><div class="button-row"><button class="button primary" data-action="url-blacklist-scan">Check local blacklist</button><button class="button subtle" data-action="url-blacklist-clear">Clear</button></div><div id="url-blacklist-result" class="result-box" aria-live="polite">No network blacklist is connected. Local indicator matches will appear here.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>5 · Threat signal detection</h2><span class="badge">CORRELATION</span></div><p class="tool-description">Assess combined URL signals and local threat indicators to prioritize analyst review.</p><label for="url-threat-input">URL to assess</label><input id="url-threat-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/redirect?url=..."><div class="button-row"><button class="button primary" data-action="url-threat-scan">Analyze threat signals</button><button class="button subtle" data-action="url-threat-clear">Clear</button></div><div id="url-threat-result" class="result-box" aria-live="polite">Combined local threat signals will appear here.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>Coverage and limits</h2><span class="badge">STATIC SITE</span></div><ul class="url-guidance"><li>There is no live DNS, certificate, page-content, redirect, malware-download, or commercial blacklist lookup.</li><li>Blacklist checks match only indicators entered in this browser workspace, and ignore expired entries.</li><li>Scores are local heuristics, not a probability or definitive safe/malicious verdict.</li><li>Live reputation requires a trusted provider through a secured backend. Never expose API keys in GitHub Pages JavaScript.</li></ul></article>
+          </div>
+        </section>
+
+        <section class="view" id="view-hash" data-title="File Hash Analyzer">
+          <div class="page-heading"><div><p class="eyebrow">FILES / INTEGRITY / IDENTIFICATION</p><h1>File Hash Analyzer</h1><p class="subheading">Generate SHA-256 fingerprints, verify a file against a known digest, compare files, identify common file signatures, and check local malware indicators.</p></div></div>
+          <div class="tool-grid">
+            <article class="panel tool-card"><div class="panel-heading"><h2>1 · Hash generation</h2><span class="badge" data-scan-limit="file">SHA-256 · MAX 25 MB</span></div><p class="tool-description">Create a cryptographic fingerprint from a selected file. The bytes stay in browser memory and are not executed or uploaded.</p><label for="file-input">Choose a file to hash</label><input id="file-input" type="file"><div class="button-row"><button class="button primary" data-action="hash-file">Generate SHA-256</button><button class="button subtle" data-action="clear-file-hash">Clear</button></div><div id="file-result" class="result-box" aria-live="polite">Select a file and generate its SHA-256 fingerprint.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>2 · File integrity check</h2><span class="badge">COMPARE TO BASELINE</span></div><p class="tool-description">Compare a selected file's current digest with a trusted reference hash you obtained separately.</p><label for="integrity-file-input">Choose the file to verify</label><input id="integrity-file-input" type="file"><label for="expected-sha-input">Trusted expected SHA-256</label><input id="expected-sha-input" maxlength="64" spellcheck="false" inputmode="text" placeholder="64 hexadecimal characters"><div class="button-row"><button class="button primary" data-action="check-file-integrity">Verify integrity</button><button class="button subtle" data-action="clear-file-integrity">Clear</button></div><div id="integrity-result" class="result-box" aria-live="polite">Choose a file and enter a trusted reference digest.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>3 · Malware indicator triage</h2><span class="badge">LOCAL HEURISTICS</span></div><p class="tool-description">Check SHA-256 against active local indicators, test for the harmless EICAR marker, and review executable or extension/signature clues.</p><label for="malware-file-input">Choose a file for local checks</label><input id="malware-file-input" type="file"><div class="button-row"><button class="button primary" data-action="check-file-malware">Check indicators</button><button class="button subtle" data-action="clear-file-malware">Clear</button></div><div id="malware-result" class="result-box" aria-live="polite">No file is scanned until you select it and run the check.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>4 · Hash comparison</h2><span class="badge">TWO FILES · LOCAL</span></div><p class="tool-description">Calculate both SHA-256 values and compare them. Matching hashes indicate matching file bytes with extremely high confidence.</p><label for="compare-file-a">First file</label><input id="compare-file-a" type="file"><label for="compare-file-b">Second file</label><input id="compare-file-b" type="file"><div class="button-row"><button class="button primary" data-action="compare-file-hashes">Compare files</button><button class="button subtle" data-action="clear-file-compare">Clear</button></div><div id="comparison-result" class="result-box" aria-live="polite">Select two files to compare their hashes.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>5 · File identification</h2><span class="badge">SIGNATURE CHECK</span></div><p class="tool-description">Identify common types from file header bytes (magic numbers), then compare the signature with the filename extension and browser MIME hint.</p><label for="identify-file-input">Choose a file to identify</label><input id="identify-file-input" type="file"><div class="button-row"><button class="button primary" data-action="identify-file">Identify file type</button><button class="button subtle" data-action="clear-file-identify">Clear</button></div><div id="identify-result" class="result-box" aria-live="polite">Select a file to inspect its header signature.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>Result limits</h2><span class="badge">INTERPRET CAREFULLY</span></div><ul class="url-guidance"><li>A matching trusted reference hash indicates the file bytes match that baseline; it does not prove the source is trustworthy.</li><li>A local malware-indicator match is useful evidence to investigate. No match does not prove a file safe.</li><li>Signature identification is best-effort; formats may share containers, and extensions/MIME labels can be changed.</li><li>This static browser tool is not an antivirus engine. It does not unpack archives, execute files, or query live multi-engine reputation.</li></ul></article>
+          </div>
+        </section>
+
+        <section class="view" id="view-ip" data-title="IP Reputation">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">NETWORK / THREAT INTELLIGENCE</p>
+              <h1>IP Reputation</h1>
+              <p class="subheading">Check one address against your IP lists and security events. All five checks run in this browser.</p>
+            </div>
+          </div>
+          <article class="panel tool-card ip-lookup">
+            <form id="reputation-form" novalidate>
+              <label for="reputation-address">IPv4 or IPv6 address</label>
+              <div class="ip-search">
+                <input id="reputation-address" name="address" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="203.0.113.10 or 2001:db8::10" aria-describedby="reputation-message">
+                <button class="button primary" type="submit">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                  Check IP
+                </button>
+                <button class="button subtle" type="reset">Clear</button>
+              </div>
+              <p id="reputation-message" role="status">Enter an address to see its local reputation. No external lookup runs.</p>
+            </form>
+            <details class="ip-sources">
+              <summary>IP lists <span id="ip-coverage"></span></summary>
+              <p>Save individual addresses in Threat Intelligence or load a trusted text list for this tab. Use one IPv4 or IPv6 address per line, up to 2 MB. Each category holds one file.</p>
+              <form id="ip-list-form">
+                <div><label for="ip-list-kind">List category</label><select id="ip-list-kind">
+                  <option value="malicious">Malicious IPs</option><option value="spam">Spam sources</option><option value="blacklist">Blacklist</option>
+                </select></div>
+                <div><label for="ip-list-file">Local text file</label><input type="file" id="ip-list-file" accept=".txt,.list,text/plain" required></div>
+                <button class="button primary" type="submit">Load list</button>
+              </form>
+              <p id="ip-list-message" role="status"></p>
+              <div id="ip-loaded-lists"></div>
+              <button class="button subtle" type="button" data-view="intel">Manage saved indicators →</button>
+            </details>
+          </article>
+          <div class="ip-overview">
+            <article class="panel ip-score">
+              <div class="panel-heading"><h2>Security risk score</h2><span class="badge">LOCAL</span></div>
+              <div class="ip-score-body">
+                <div class="ip-ring" id="ip-ring"><div><strong id="ip-points">—</strong><small>out of 100</small></div></div>
+                <div><strong id="ip-rating">Awaiting IP</strong><p id="ip-rating-note">List matches and open reports determine review priority.</p></div>
+              </div>
+              <details class="ip-formula"><summary>How the score works</summary>
+                <p id="ip-breakdown"></p>
+                <p>The strongest list match and most severe open attack or spam report each contribute points. Additional open reports add 5 each, up to 10. The total stops at 100.</p>
+                <p>Low starts at 1, moderate at 25, high at 50 and critical at 75. The score estimates review priority. It cannot establish that an IP is safe.</p>
+              </details>
+            </article>
+            <article class="panel ip-checks" aria-label="IP detection results">
+              <section>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 4 8 8 10 4-2 8-5 8-10V6zM12 8v5m0 3v.2"/></svg>
+                <div><h2>Malicious IP detection</h2><div id="ip-malicious-detail"></div></div><span class="ip-state" id="ip-malicious-state"></span>
+              </section>
+              <section>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>
+                <div><h2>Spam detection</h2><div id="ip-spam-detail"></div></div><span class="ip-state" id="ip-spam-state"></span>
+              </section>
+              <section>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>
+                <div><h2>Blacklist check</h2><div id="ip-blacklist-detail"></div></div><span class="ip-state" id="ip-blacklist-state"></span>
+              </section>
+            </article>
+          </div>
+          <article class="panel ip-history">
+            <div class="panel-heading">
+              <h2>Attack history <span id="ip-history-count"></span></h2>
+              <div class="ip-actions">
+                <button class="button subtle" type="button" data-action="ip-add-indicator">＋ Add indicator</button>
+                <button class="button subtle" type="button" data-action="ip-add-event">＋ Add event</button>
+                <button class="button primary" type="button" id="save-ip-alert" disabled>Save IP alert</button>
+              </div>
+            </div>
+            <div id="ip-history" class="table-wrap"></div>
+            <p class="panel-note">History includes open and resolved security events with this exact IP in Related indicator. A report alone cannot confirm an attack.</p>
+          </article>
+        </section>
+
+        <section class="view" id="view-logs" data-title="Log Analyzer">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">TELEMETRY / SECURITY EVENTS</p>
+              <h1>Log Analyzer</h1>
+              <p class="subheading">Review sign-ins, investigate unusual activity and trace application errors in local logs.</p>
+            </div>
+            <div class="log-downloads" role="group" aria-label="Report generation">
+              <button type="button" class="button subtle" id="log-json" disabled>JSON report</button>
+              <button type="button" class="button subtle" id="log-csv" disabled>CSV report</button>
+            </div>
+          </div>
+          <form class="panel tool-card" id="log-workbench">
+            <div class="log-input-grid">
+              <div class="log-source">
+                <div class="log-source-head">
+                  <div class="log-modes" role="group" aria-label="Log source">
+                    <button type="button" aria-pressed="true" aria-controls="log-paste-pane" id="log-paste-mode">Paste text</button>
+                    <button type="button" aria-pressed="false" aria-controls="log-file-pane" id="log-file-mode">Log file</button>
+                  </div>
+                  <span data-scan-limit="log">2 MB · 20,000 records</span>
+                </div>
+                <div id="log-paste-pane">
+                  <label for="log-paste">Paste log entries</label>
+                  <textarea id="log-paste" rows="5" spellcheck="false" autocomplete="off" autocapitalize="none" placeholder="Paste plain text, key-value logs, CSV with headers, JSON or JSONL here."></textarea>
+                </div>
+                <div id="log-file-pane" hidden>
+                  <label for="log-upload">Choose a UTF-8 log file</label>
+                  <input id="log-upload" type="file" accept=".log,.txt,.csv,.json,.jsonl,.ndjson,text/plain,text/csv,application/json">
+                  <div class="log-watch">
+                    <button type="button" class="button subtle" id="log-watch" hidden>Watch file…</button>
+                    <span id="log-watch-note">Analyze a snapshot of the selected file. Select the file again for new entries.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="log-options">
+                <div><label for="log-threshold">Failed login threshold</label><input id="log-threshold" type="number" min="2" max="50" step="1" value="5" required></div>
+                <div><label for="log-window">Time window</label><select id="log-window">
+                  <option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option>
+                </select></div>
+                <p>Repeated failures are grouped by account and source IP. Time-based rules need timestamps.</p>
+                <div class="log-actions">
+                  <button class="button primary" id="log-run" type="submit">Analyze logs</button>
+                  <button class="button subtle" id="log-clear" type="reset">Clear</button>
+                </div>
+              </div>
+            </div>
+            <p id="log-status" role="status">Analysis stays in this browser. Raw log lines are not stored; grouped alerts are saved automatically when that Detection Rule is enabled.</p>
+          </form>
+          <div class="log-stats" role="group" aria-label="Filter the activity log">
+            <button type="button" data-log-filter="all" aria-pressed="true">All activity<strong>—</strong></button>
+            <button type="button" data-log-filter="success" aria-pressed="false">Successful logins<strong>—</strong></button>
+            <button type="button" data-log-filter="failed" aria-pressed="false">Failed logins<strong>—</strong></button>
+            <button type="button" data-log-filter="threat" aria-pressed="false">Threat signals<strong>—</strong></button>
+            <button type="button" data-log-filter="error" aria-pressed="false">Errors<strong>—</strong></button>
+            <button type="button" data-log-filter="network" aria-pressed="false">Network activity<strong>—</strong></button>
+          </div>
+          <article class="panel log-alerts">
+            <div class="panel-heading"><h2>Security alerts <span id="log-alert-total"></span></h2>
+              <button class="button subtle" type="button" data-view="alerts">Open saved alerts →</button>
+            </div>
+            <div id="log-alerts"></div>
+          </article>
+          <article class="panel log-activity">
+            <div class="panel-heading"><h2>Activity monitor</h2>
+              <input type="search" id="log-search" aria-label="Search activity by account, IP, host or finding" placeholder="Search account, IP, host or finding" autocomplete="off">
+            </div>
+            <div id="log-rows" class="table-wrap"></div>
+            <div class="log-pager">
+              <span id="log-range" role="status"></span>
+              <button class="button subtle" type="button" id="log-prev" disabled>Previous</button>
+              <button class="button subtle" type="button" id="log-next" disabled>Next</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="view-alerts" data-title="Alerts" aria-labelledby="alerts-heading">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">OPERATIONS / RESPONSE QUEUE</p>
+              <h1 id="alerts-heading">Alerts</h1>
+              <p class="subheading" id="alert-summary"></p>
+            </div>
+            <div class="alert-actions">
+              <button class="button subtle" type="button" id="alert-export">Export CSV</button>
+              <button class="button primary" type="button" id="alert-add">＋ Add alert</button>
+            </div>
+          </div>
+          <div class="alert-categories" id="alert-categories" role="group" aria-label="Filter alerts by category"></div>
+          <article class="panel alert-queue" aria-labelledby="alert-queue-title">
+            <div class="panel-heading">
+              <h2 id="alert-queue-title">All categories</h2>
+              <button type="button" class="mini-button" id="alert-reset">Reset filters</button>
+            </div>
+            <div class="alert-filters">
+              <label>Search alerts
+                <input type="search" id="alert-search" placeholder="Title, source, IP, hash or notes" autocomplete="off">
+              </label>
+              <label>Status
+                <select id="alert-status">
+                  <option value="active">Active</option>
+                  <option value="open">Open</option>
+                  <option value="acknowledged">Acknowledged</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="all">All statuses</option>
+                </select>
+              </label>
+              <label>Severity
+                <select id="alert-severity">
+                  <option value="all">All severities</option>
+                  <option value="critical">Critical</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+            </div>
+            <p id="alert-count" role="status"></p>
+            <div id="alert-list"></div>
+            <div class="alert-pager" id="alert-pager" hidden>
+              <button type="button" class="button subtle" id="alert-previous">Previous</button>
+              <span id="alert-page"></span>
+              <button type="button" class="button subtle" id="alert-next">Next</button>
+            </div>
+          </article>
+        </section>
+        <section class="view" id="view-vulnerabilities" data-title="Vulnerabilities">
+          <div class="page-heading">
+            <div><p class="eyebrow">EXPOSURE / VULNERABILITY MANAGEMENT</p><h1>Vulnerability Review</h1><p class="subheading">Assess supplied scan evidence, prioritize risk, and track patch work for assets you are authorized to manage.</p></div>
+            <button class="button primary" data-action="add-vulnerability">＋ Add finding</button>
+          </div>
+          <div class="vuln-overview-grid" aria-label="Vulnerability summary">
+            <article><span>Tracked findings</span><strong id="vuln-stat-total">0</strong></article>
+            <article><span>Critical / high open</span><strong id="vuln-stat-priority">0</strong></article>
+            <article><span>Patch work pending</span><strong id="vuln-stat-pending">0</strong></article>
+            <article><span>Remediated</span><strong id="vuln-stat-fixed">0</strong></article>
+          </div>
+          <div class="vuln-workbench">
+            <article class="panel vuln-scan-panel">
+              <div class="panel-heading"><h2>Evidence-based assessment</h2><span class="badge">LOCAL · NO HOST PROBING</span></div>
+              <p class="tool-description">Review a pasted configuration or an existing scanner report. The browser checks for selected weakness patterns and CVE identifiers in the supplied evidence.</p>
+              <div class="vuln-scan-fields">
+                <label for="vuln-scan-asset">Asset or system name<input id="vuln-scan-asset" type="text" maxlength="160" placeholder="e.g. app-server-01"></label>
+                <label for="vuln-scan-criticality">Asset criticality<select id="vuln-scan-criticality"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="critical">Critical</option></select></label>
+                <label class="vuln-exposure-check"><input id="vuln-scan-exposed" type="checkbox"> Internet-facing asset</label>
+              </div>
+              <label for="vuln-report-file">Import an existing report (JSON, SARIF, CSV, or text)</label>
+              <input id="vuln-report-file" type="file" accept=".json,.sarif,.csv,.txt,application/json,text/plain,text/csv">
+              <label for="vuln-evidence-input">Or paste authorized configuration / scan evidence</label>
+              <textarea id="vuln-evidence-input" rows="7" maxlength="2000000" spellcheck="false" placeholder="Paste a small, authorized scanner report or configuration excerpt. Remove credentials and secrets first."></textarea>
+              <div class="button-row"><button class="button primary" data-action="vuln-analyze">Analyze evidence</button><button class="button subtle" data-action="vuln-track-all" id="vuln-track-all" disabled>Track findings</button><button class="button subtle" data-action="vuln-clear">Clear</button></div>
+              <div id="vuln-scan-summary" class="result-box" aria-live="polite">Choose evidence to begin. No host or network scan is performed.</div>
+              <div id="vuln-scan-findings" class="vuln-scan-findings" aria-live="polite"></div>
+            </article>
+            <article class="panel vuln-guide-panel">
+              <div class="panel-heading"><h2>Review and remediation</h2><span class="badge">TRIAGE GUIDANCE</span></div>
+              <ul class="vuln-guidance">
+                <li><b>Weakness detection</b><span>Checks supplied text for selected risky settings such as legacy TLS, exposed services, default credentials, debug mode, and missing patches.</span></li>
+                <li><b>CVE identification</b><span>Extracts CVE IDs present in the report. It does not query a live CVE catalogue or prove that a component is affected.</span></li>
+                <li><b>Risk and severity</b><span>Uses supplied CVSS when available, then adjusts a triage score for asset criticality and internet exposure.</span></li>
+                <li><b>Patch management</b><span>Track owner, target date, patch reference, and workflow status in the local finding register.</span></li>
+                <li><b>Remediation suggestions</b><span>Each recognized rule provides a practical review step. Confirm it against vendor guidance before changing production systems.</span></li>
+              </ul>
+              <p class="vuln-limit">Results are local heuristics, not a complete scanner or a safety certification. No evidence leaves this browser.</p>
+            </article>
+          </div>
+          <article class="panel vuln-tracker-panel">
+            <div class="panel-heading"><h2>Findings and patch tracker</h2><div class="vuln-heading-actions"><button class="button subtle" data-action="export-vulnerabilities">Download report</button><button class="button primary" data-action="add-vulnerability">＋ Add finding</button></div></div>
+            <div class="vuln-filters">
+              <label for="vuln-search">Search findings<input id="vuln-search" type="search" placeholder="Title, asset, CVE, owner or notes"></label>
+              <label for="vuln-severity-filter">Severity<select id="vuln-severity-filter"><option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+              <label for="vuln-status-filter">Patch status<select id="vuln-status-filter"><option value="all">All statuses</option><option value="open">Open</option><option value="triaging">Triaging</option><option value="patch planned">Patch planned</option><option value="patch in progress">Patch in progress</option><option value="remediated">Remediated</option><option value="accepted">Risk accepted</option></select></label>
+            </div>
+            <p class="vuln-count" id="vuln-count" role="status"></p>
+            <div id="vulnerabilities-table" class="table-wrap"></div>
+          </article>
+        </section>
+        <section class="view" id="view-incidents" data-title="Incident Response">
+          <div class="page-heading">
+            <div><p class="eyebrow">RESPONSE / CASE MANAGEMENT</p><h1>Incident Response</h1><p class="subheading">Review supplied evidence, manage response stages, and record recovery and prevention work.</p></div>
+            <button class="button primary" data-action="add-incident">＋ New incident</button>
+          </div>
+          <div class="incident-overview-grid" aria-label="Incident summary">
+            <article><span>Active cases</span><strong id="incident-stat-active">0</strong></article>
+            <article><span>Critical / high</span><strong id="incident-stat-priority">0</strong></article>
+            <article><span>Containment pending</span><strong id="incident-stat-containment">0</strong></article>
+            <article><span>Recovery pending</span><strong id="incident-stat-recovery">0</strong></article>
+          </div>
+          <div class="incident-workbench">
+            <article class="panel incident-detect-panel">
+              <div class="panel-heading"><h2>Incident detection and analysis</h2><span class="badge">LOCAL EVIDENCE REVIEW</span></div>
+              <p class="tool-description">Analyze a supplied log excerpt or incident report for selected account, malware, data exposure, service disruption, and suspicious activity indicators.</p>
+              <label for="incident-detect-asset">Affected asset or system<input id="incident-detect-asset" type="text" maxlength="160" placeholder="e.g. finance-workstation-04"></label>
+              <label for="incident-report-file">Import an existing report or log (JSON, CSV, or text)</label>
+              <input id="incident-report-file" type="file" accept=".json,.csv,.txt,application/json,text/plain,text/csv">
+              <label for="incident-evidence-input">Or paste authorized evidence</label>
+              <textarea id="incident-evidence-input" rows="6" maxlength="1000000" spellcheck="false" placeholder="Paste a redacted log excerpt or incident notes. Remove passwords, tokens, and personal data first."></textarea>
+              <div class="button-row"><button class="button primary" data-action="incident-analyze">Analyze evidence</button><button class="button subtle" data-action="incident-create-all" id="incident-create-all" disabled>Create all cases</button><button class="button subtle" data-action="incident-clear">Clear</button><button class="button subtle" data-action="add-incident">＋ Manual case</button></div>
+              <div id="incident-scan-summary" class="result-box" aria-live="polite">No evidence analyzed. This workspace does not monitor devices or networks.</div>
+              <div id="incident-scan-findings" class="incident-scan-findings" aria-live="polite"></div>
+            </article>
+            <article class="panel incident-playbook-panel">
+              <div class="panel-heading"><h2>Response lifecycle</h2><span class="badge">CASE TRACKING</span></div>
+              <ol class="incident-playbook">
+                <li><b>Classify and scope</b><span>Review evidence, affected assets, severity, and business impact.</span></li>
+                <li><b>Contain</b><span>Record approved actions and track the containment stage.</span></li>
+                <li><b>Remove the threat</b><span>Track eradication and verification performed by your authorized endpoint or IT controls.</span></li>
+                <li><b>Recover and validate</b><span>Record restoration checks, backups, and monitoring after recovery.</span></li>
+                <li><b>Report and prevent</b><span>Export the case report and save lessons, control changes, and follow-up owners.</span></li>
+              </ol>
+              <p class="incident-limit">This static site records response work; it cannot isolate a host, delete malware, restore systems, or verify remediation itself.</p>
+            </article>
+          </div>
+          <article class="panel incident-tracker-panel">
+            <div class="panel-heading"><h2>Incident register and response stages</h2><div class="incident-heading-actions"><button class="button subtle" data-action="export-incidents">Download report</button><button class="button primary" data-action="add-incident">＋ New incident</button></div></div>
+            <div class="incident-filters">
+              <label for="incident-search">Search cases<input id="incident-search" type="search" placeholder="Title, asset, owner, category, or notes"></label>
+              <label for="incident-severity-filter">Severity<select id="incident-severity-filter"><option value="all">All severities</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+              <label for="incident-status-filter">Case status<select id="incident-status-filter"><option value="all">All statuses</option><option value="open">Open</option><option value="triaging">Triaging</option><option value="investigating">Investigating</option><option value="contained">Contained</option><option value="recovering">Recovering</option><option value="resolved">Resolved</option></select></label>
+            </div>
+            <p class="incident-count" id="incident-count" role="status"></p>
+            <div id="incidents-table" class="table-wrap"></div>
+          </article>
+        </section>
+        <section class="view" id="view-assets" data-title="Asset Management">
+          <div class="page-heading">
+            <div><p class="eyebrow">INVENTORY / ASSET GOVERNANCE</p><h1>Asset Management</h1><p class="subheading">Build an authorized inventory, record hardware and software, track monitoring state, and prioritize asset risk.</p></div>
+            <button class="button primary" data-action="add-asset">＋ Add asset</button>
+          </div>
+          <div class="asset-overview-grid" aria-label="Asset summary">
+            <article><span>Inventory assets</span><strong id="asset-stat-total">0</strong></article>
+            <article><span>Marked monitored</span><strong id="asset-stat-monitored">0</strong></article>
+            <article><span>Attention / offline</span><strong id="asset-stat-attention">0</strong></article>
+            <article><span>High risk</span><strong id="asset-stat-risk">0</strong></article>
+          </div>
+          <div class="asset-workbench">
+            <article class="panel asset-discovery-panel">
+              <div class="panel-heading"><h2>Asset discovery and inventory import</h2><span class="badge">LOCAL REPORT REVIEW</span></div>
+              <p class="tool-description">Import an authorized inventory export or paste a short asset list. Supported rows can include name/hostname, type, hardware, operating system, software, owner, criticality, and monitoring state.</p>
+              <label for="asset-inventory-file">Import CSV, JSON, or text inventory</label>
+              <input id="asset-inventory-file" type="file" accept=".csv,.json,.txt,application/json,text/plain,text/csv">
+              <label for="asset-inventory-input">Or paste inventory rows</label>
+              <textarea id="asset-inventory-input" rows="6" maxlength="1000000" spellcheck="false" placeholder="hostname,type,hardware,platform,software,owner,criticality\napp-server-01,Server,VM,Ubuntu 24.04,Nginx 1.26,IT,high"></textarea>
+              <div class="button-row"><button class="button primary" data-action="asset-discovery-analyze">Review inventory</button><button class="button subtle" data-action="asset-discovery-create-all" id="asset-discovery-create-all" disabled>Add reviewed assets</button><button class="button subtle" data-action="asset-discovery-clear">Clear</button></div>
+              <div id="asset-discovery-summary" class="result-box" aria-live="polite">No inventory reviewed. This workspace does not probe networks or discover devices automatically.</div>
+              <div id="asset-discovery-results" class="asset-discovery-results" aria-live="polite"></div>
+            </article>
+            <article class="panel asset-guide-panel">
+              <div class="panel-heading"><h2>Inventory and risk coverage</h2><span class="badge">OPERATOR TRACKING</span></div>
+              <ul class="asset-guidance">
+                <li><b>Hardware management</b><span>Record device class, model, and serial or cloud resource identifier.</span></li>
+                <li><b>Software management</b><span>Record operating system, key software, and versions to support patch and lifecycle reviews.</span></li>
+                <li><b>Monitoring and tracking</b><span>Set lifecycle and monitoring state, then update last-seen information as your authorized systems report it.</span></li>
+                <li><b>Risk identification</b><span>A triage score uses criticality, exposure, lifecycle, monitoring state, and risk notes. It is not a compliance rating.</span></li>
+                <li><b>Asset reporting</b><span>Download the inventory and current response fields as a CSV report.</span></li>
+              </ul>
+              <p class="asset-limit">GitHub Pages cannot scan a LAN or read device management systems. Discovery is based on inventory data you provide; monitoring values are operator-maintained.</p>
+            </article>
+          </div>
+          <article class="panel asset-tracker-panel">
+            <div class="panel-heading"><h2>Asset inventory and monitoring</h2><div class="asset-heading-actions"><button class="button subtle" data-action="export-assets">Download report</button><button class="button primary" data-action="add-asset">＋ Add asset</button></div></div>
+            <div class="asset-filters">
+              <label for="asset-search">Search inventory<input id="asset-search" type="search" placeholder="Name, model, software, owner, or notes"></label>
+              <label for="asset-type-filter">Asset type<select id="asset-type-filter"><option value="all">All asset types</option><option>Endpoint</option><option>Server</option><option>Network device</option><option>Cloud resource</option><option>Application</option><option>Other</option></select></label>
+              <label for="asset-monitor-filter">Monitoring<select id="asset-monitor-filter"><option value="all">All states</option><option>monitored</option><option>attention</option><option>offline</option><option>unknown</option></select></label>
+            </div>
+            <p class="asset-count" id="asset-count" role="status"></p>
+            <div id="assets-table" class="table-wrap"></div>
+          </article>
+        </section>
+        <section class="view" id="view-intel" data-title="Threat Intelligence">
+          <div class="page-heading"><div><p class="eyebrow">INTELLIGENCE / IOC WORKSPACE</p><h1>Threat Intelligence</h1><p class="subheading">Collect verified threat context, maintain local indicators, and match supplied evidence against saved intelligence.</p></div><button class="button primary" data-action="add-indicator">＋ Add intelligence</button></div>
+          <div class="intel-overview-grid" aria-label="Threat intelligence summary">
+            <article><span>Saved records</span><strong id="intel-stat-total">0</strong></article>
+            <article><span>Active IOCs</span><strong id="intel-stat-ioc">0</strong></article>
+            <article><span>IP / URL indicators</span><strong id="intel-stat-network">0</strong></article>
+            <article><span>Malware / actor / CVE</span><strong id="intel-stat-context">0</strong></article>
+          </div>
+          <div class="intel-workbench">
+            <article class="panel intel-collection-panel">
+              <div class="panel-heading"><h2>Threat information collection</h2><span class="badge">LOCAL IMPORT</span></div>
+              <p class="tool-description">Review a CSV, JSON, or text export from a source you trust. Records are added only after review; verify source, confidence, expiry, and handling before use.</p>
+              <label for="intel-import-file">Import indicator / intelligence file</label>
+              <input id="intel-import-file" type="file" accept=".csv,.json,.txt,application/json,text/plain,text/csv">
+              <label for="intel-import-input">Or paste threat records</label>
+              <textarea id="intel-import-input" rows="5" maxlength="1000000" spellcheck="false" placeholder="CSV header: value,type,confidence,source,category,expiresAt,notes&#10;[IOC VALUE],Domain,medium,[VERIFIED SOURCE],IOC,[YYYY-MM-DD],[CONTEXT]"></textarea>
+              <div class="button-row"><button class="button primary" data-action="intel-import-review">Review records</button><button class="button subtle" data-action="intel-import-add-all" id="intel-import-add-all" disabled>Add reviewed records</button><button class="button subtle" data-action="intel-import-clear">Clear</button><button class="button subtle" data-action="add-indicator">＋ Manual</button></div>
+              <div id="intel-import-summary" class="result-box" aria-live="polite">No intelligence imported. This workspace has no live feed connection.</div>
+              <div id="intel-import-results" class="intel-import-results" aria-live="polite"></div>
+            </article>
+            <article class="panel intel-sweep-panel">
+              <div class="panel-heading"><h2>IOC detection</h2><span class="badge">EXACT LOCAL MATCH</span></div>
+              <p class="tool-description">Extract IPs, domains, URLs, MD5 / SHA-256 hashes, and CVE IDs from supplied evidence, then compare them with active saved indicators.</p>
+              <label for="intel-sweep-file">Choose a report or log to review</label>
+              <input id="intel-sweep-file" type="file" accept=".csv,.json,.txt,application/json,text/plain,text/csv">
+              <label for="intel-sweep-input">Or paste a redacted sample</label>
+              <textarea id="intel-sweep-input" rows="5" maxlength="1000000" spellcheck="false" placeholder="Paste authorized log lines, URLs, IPs, hashes, or CVE references. Remove secrets first."></textarea>
+              <div class="button-row"><button class="button primary" data-action="intel-sweep">Detect IOCs</button><button class="button subtle" data-action="intel-sweep-clear">Clear</button></div>
+              <div id="intel-sweep-summary" class="result-box" aria-live="polite">No IOC review run. Raw input is not stored; reports can include matched indicator values, source, and confidence.</div>
+              <div id="intel-sweep-results" class="intel-sweep-results" aria-live="polite"></div>
+            </article>
+          </div>
+          <div class="intel-type-grid">
+            <article><b>Malware intelligence</b><span>Store malware family, platform, hashes, source, and analyst context.</span></article>
+            <article><b>Threat actor information</b><span>Store actor names, aliases, motivation, target sectors, and reported techniques.</span></article>
+            <article><b>CVE information</b><span>Store CVE IDs, affected products, CVSS, fixed versions, references, and confidence.</span></article>
+          </div>
+          <article class="panel intel-register-panel">
+            <div class="panel-heading"><h2>Intelligence register</h2><div class="intel-heading-actions"><button class="button subtle" data-action="export-module-report" data-report="intelligence" data-format="csv">Download report</button><button class="button primary" data-action="add-indicator">＋ Add intelligence</button></div></div>
+            <div class="intel-filters">
+              <label for="intel-search">Search intelligence<input id="intel-search" type="search" placeholder="Indicator, actor, CVE, product, source, or notes"></label>
+              <label for="intel-category-filter">Record category<select id="intel-category-filter"><option value="all">All categories</option><option>IOC</option><option>Malware intelligence</option><option>Threat actor</option><option>CVE</option><option>Other</option></select></label>
+              <label for="intel-type-filter">Indicator type<select id="intel-type-filter"><option value="all">All types</option><option>IPv4</option><option>IPv6</option><option>Domain</option><option>URL</option><option>SHA-256</option><option>MD5</option><option>CVE</option><option>Malware family</option><option>Threat actor</option><option>Other</option></select></label>
+            </div>
+            <p id="intel-count" class="intel-count" role="status"></p>
+            <div id="intel-table" class="table-wrap"></div>
+            <p class="intel-limit">Matches use active local records only. No external reputation service, live threat feed, or automatic attribution is queried. A match is a lead to review, not proof of compromise.</p>
+          </article>
+        </section>
+        <section class="view" id="view-reports" data-title="Reports">
+          <div class="page-heading"><div><p class="eyebrow">REPORTING / LOCAL EXPORTS</p><h1>Security Reports</h1><p class="subheading">Generate CSV or JSON reports from records saved in this browser. Reports are downloaded to your device and are not uploaded.</p></div></div>
+          <div class="report-summary-grid" aria-label="Report summary">
+            <article><span>Report types</span><strong id="report-stat-types">9</strong></article>
+            <article><span>Unique local records</span><strong id="report-stat-records">0</strong></article>
+            <article><span>Workspace updated</span><strong id="report-stat-updated">No records yet</strong></article>
+          </div>
+          <div class="report-grid module-report-grid" id="module-report-grid" aria-label="Available security reports"></div>
+          <div class="report-support-grid">
+            <article class="panel report-card"><h2>Workspace snapshot</h2><p>Download a JSON backup with all locally stored events, observations, findings, cases, assets, indicators, and activity.</p><button class="button primary" data-action="export-backup">Download JSON backup</button></article>
+            <article class="panel report-card"><h2>Security events register</h2><p>Export the shared event and observation history as CSV for review.</p><button class="button subtle" data-export="events">Download events CSV</button></article>
+            <article class="panel report-card"><h2>Print current report view</h2><p>Open the browser print dialog for this report page.</p><button class="button subtle" data-action="print">Print reports page</button></article>
+          </div>
+          <p class="report-scope-note">Each report reflects records available in this browser at generation time. A zero-record report contains its metadata and an empty records list.</p>
+        </section>
+        <section class="view" id="view-settings" data-title="Settings">
+          <div class="page-heading"><div><p class="eyebrow">CONFIGURATION / WORKSPACE</p><h1>Settings</h1><p class="subheading">Manage local profile, policy templates, scan behavior and workspace preferences.</p></div><span class="badge">LOCAL SETTINGS</span></div>
+          <div class="settings-workspace">
+            <div class="settings-column">
+              <article class="panel settings-panel">
+              <div class="panel-heading"><h2>Two-factor authentication</h2><span class="badge">MFA TEMPLATE</span></div>
+              <form id="settings-mfa-form" class="settings-form">
+                <div class="settings-check-grid"><label><input name="admin" type="checkbox"> Require for admins</label><label><input name="analyst" type="checkbox"> Require for analysts</label><label><input name="responder" type="checkbox"> Require for responders</label><label><input name="viewer" type="checkbox"> Require for viewers</label><label><input name="authenticator" type="checkbox"> Authenticator app</label><label><input name="securityKey" type="checkbox"> FIDO2 security key</label><label><input name="recoveryCodes" type="checkbox"> Recovery codes</label></div>
+                <button class="button primary" type="submit">Save MFA policy</button>
+              </form>
+              <p class="settings-note">Enrollment and code verification need an identity provider and secure backend.</p>
+            </article>
+              <article class="panel settings-panel">
+              <div class="panel-heading"><h2>Session policy</h2><span class="badge">POLICY TEMPLATE</span></div>
+              <form id="settings-session-form" class="settings-form">
+                <div class="settings-inline-fields"><label>Idle timeout, minutes<input name="idleMinutes" type="number" min="5" max="480" required></label><label>Maximum session, hours<input name="maxHours" type="number" min="1" max="168" required></label></div>
+                <button class="button primary" type="submit">Save session policy</button>
+              </form>
+              <p class="settings-note">Stored locally as a reference policy. This static workspace has no sign-in session to enforce it.</p>
+            </article>
+              <article class="panel settings-panel settings-panel-wide">
+              <div class="panel-heading"><h2>User management</h2><span class="badge">LOCAL REGISTER</span></div>
+              <form id="settings-user-form" class="settings-form settings-user-form">
+                <label>Display name<input name="name" maxlength="80" required></label>
+                <label>Email (optional)<input name="email" type="email" maxlength="160" autocomplete="off"></label>
+                <label>Role<select name="role"><option>Administrator</option><option>Analyst</option><option>Responder</option><option>Viewer</option></select></label>
+                <button class="button primary" type="submit">Add local user</button>
+              </form>
+              <div id="settings-users" class="table-wrap"></div>
+              <p class="settings-note">User entries do not create login accounts or enforce access.</p>
+            </article>
+              <article class="panel settings-panel settings-panel-wide">
+              <div class="panel-heading"><h2>Role permissions</h2><span class="badge">ACCESS TEMPLATE</span></div>
+              <form id="settings-permissions-form" class="settings-form">
+                <div id="settings-permissions" class="table-wrap"></div>
+                <button class="button primary" type="submit">Save role templates</button>
+              </form>
+              <p class="settings-note">These role scopes are planning templates. They do not restrict access in this local static app.</p>
+            </article>
+              <article class="panel settings-panel">
+              <div class="panel-heading"><h2>Detection settings</h2><span class="badge">LOCAL ANALYSIS</span></div>
+              <form id="settings-detection-form" class="settings-form">
+                <div class="settings-inline-fields"><label>Failed login threshold<input name="authThreshold" type="number" min="3" max="50" required></label><label>Correlation window<select name="windowMinutes"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label></div>
+                <button class="button primary" type="submit">Save detection defaults</button>
+                
+              </form>
+              <p class="settings-note">Applied to Threat Detection and Log Analyzer sign-in correlation.</p>
+            </article>
+              <article class="panel settings-panel">
+              <div class="panel-heading"><h2>Notification settings</h2><span class="badge">IN-APP</span></div>
+              <form id="settings-notification-form" class="settings-form">
+                <label class="settings-check"><input name="inAppAlerts" type="checkbox"> Show banner for automatically saved log alerts</label>
+                <label>Minimum severity<select name="minSeverity"><option value="low">Low and above</option><option value="medium">Medium and above</option><option value="high">High and above</option><option value="critical">Critical only</option></select></label>
+                <div class="button-row"><button class="button primary" type="submit">Save notifications</button><button class="button subtle" type="button" data-action="settings-test-notification">Test banner</button></div>
+              </form>
+              <p class="settings-note">Email, SMS and push delivery are not connected.</p>
+            </article>
+            </div>
+            <div class="settings-column">
+              <article class="panel settings-panel">
+              <div class="panel-heading"><h2>Password settings</h2><span class="badge">POLICY TEMPLATE</span></div>
+              <form id="settings-password-form" class="settings-form">
+                <div class="settings-inline-fields"><label>Minimum length<input name="minLength" type="number" min="8" max="128" required></label><label>Password history<input name="history" type="number" min="0" max="24" required></label></div>
+                <div class="settings-check-grid"><label><input name="uppercase" type="checkbox"> Uppercase</label><label><input name="lowercase" type="checkbox"> Lowercase</label><label><input name="number" type="checkbox"> Number</label><label><input name="symbol" type="checkbox"> Symbol</label></div>
+                <div class="settings-inline-fields"><label>Maximum age, days<input name="maxAgeDays" type="number" min="0" max="365" required></label><label>Lockout after failures<input name="lockoutAttempts" type="number" min="0" max="50" required></label></div>
+                <label>Lockout duration, minutes<input name="lockoutMinutes" type="number" min="1" max="1440" required></label>
+                <button class="button primary" type="submit">Save password policy</button>
+              </form>
+              <p class="settings-note">Stored as a policy template. This static site cannot enforce passwords.</p>
+            </article>
+              <article class="panel settings-panel settings-panel-wide">
+              <div class="panel-heading"><h2>API settings</h2><span class="badge">LOCAL INVENTORY</span></div>
+              <form id="settings-api-form" class="settings-form settings-api-form">
+                <label>Service label<input name="name" maxlength="80" required placeholder="Reputation provider"></label>
+                <label>HTTPS base endpoint<input name="endpoint" type="url" maxlength="500" required placeholder="https://api.example.com"></label>
+                <button class="button primary" type="submit">Add endpoint</button>
+              </form>
+              <div id="settings-api-list" class="table-wrap"></div>
+              <p class="settings-note">Endpoints are recorded locally and are not contacted. Never store API secrets here.</p>
+            </article>
+              <article class="panel settings-panel">
+              <div class="panel-heading"><h2>Account settings</h2><span class="badge">LOCAL PROFILE</span></div>
+              <form id="settings-account-form" class="settings-form">
+                <label>Display name<input name="displayName" maxlength="80" required></label>
+                <label>Email<input name="email" type="email" maxlength="160" autocomplete="off"></label>
+                <label class="settings-check"><input name="redactAuditIdentifiers" type="checkbox"> Mask email, IP, URL and SHA-256 values in activity labels and backup copies</label>
+                <button class="button primary" type="submit">Save account settings</button>
+              </form>
+              <p class="settings-note">Saved in this browser. The profile does not sign in or verify email; masking does not remove values from other records.</p>
+            </article>
+              <article class="panel settings-panel">
+              <div class="panel-heading"><h2>Scan settings</h2><span class="badge">LOCAL LIMITS</span></div>
+              <form id="settings-scan-form" class="settings-form">
+                <label>Maximum file size<select name="fileLimitMb"><option value="5">5 MB</option><option value="10">10 MB</option><option value="25">25 MB</option><option value="50">50 MB</option></select></label>
+                <label>Maximum text / log size<select name="logLimitMb"><option value="1">1 MB</option><option value="2">2 MB</option><option value="4">4 MB</option></select></label>
+                <button class="button primary" type="submit">Save scan limits</button>
+              </form>
+              <p class="settings-note">Limits apply to browser-local file and text analyzers.</p>
+            </article>
+              <article class="panel settings-panel settings-system-panel">
+              <div class="panel-heading"><h2>System settings</h2><span class="badge">DISPLAY</span></div>
+              <form id="settings-system-form" class="settings-form">
+                <label>Date and time<select name="dateTimeMode"><option value="local">Device local time</option><option value="utc">UTC</option></select></label>
+                <label class="settings-check"><input name="compactLayout" type="checkbox"> Compact workspace spacing</label>
+                <button class="button primary" type="submit">Save system settings</button>
+              </form>
+              <p class="settings-note">Controls date display and workspace spacing only.</p>
+            </article>
+              <article class="panel settings-panel settings-snapshot-panel">
+                <div class="panel-heading"><h2>Workspace snapshot</h2><span class="badge">LOCAL STATUS</span></div>
+                <div id="settings-snapshot" class="settings-snapshot-grid" aria-live="polite"></div>
+                <p class="settings-note">Summary updates when local settings are saved. No external service is contacted.</p>
+              </article>
+              <article class="panel settings-panel settings-audit-panel">
+                <div class="panel-heading"><h2>Audit log</h2><span class="badge">BROWSER LOCAL</span></div>
+                <div class="settings-audit-toolbar"><span id="settings-audit-count" class="settings-audit-count" aria-live="polite"></span><button class="button subtle" type="button" data-action="settings-export-audit">Export audit CSV</button></div>
+                <div id="settings-audit-log" class="table-wrap" aria-live="polite"></div>
+                <p class="settings-note">Records the latest workspace changes stored by this browser. It is not tamper-proof or a server audit trail.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="record-dialog" aria-labelledby="dialog-title"><form method="dialog" id="record-form"><div class="dialog-heading"><h2 id="dialog-title">Add record</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close dialog">×</button></div><div id="dialog-fields"></div><div class="dialog-actions"><button class="button subtle" type="button" data-dialog-close>Cancel</button><button class="button primary" id="dialog-save" type="submit">Save record</button></div></form></dialog>
 </body>
 </html>
 
