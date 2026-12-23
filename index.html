@@ -197,8 +197,19 @@
               <div id="threat-alert-feed" class="activity-list"><div class="empty-message">No Threat Detection alerts recorded yet.</div></div>
               <div class="button-row"><button class="button subtle" data-view="alerts">Open all alerts</button></div>
             </article>
+            <article class="panel tool-card ai-analysis-card">
+              <div class="panel-heading"><h2>6 · AI-assisted evidence review</h2><span class="badge" id="ai-provider-status">BACKEND REQUIRED</span></div>
+              <p class="tool-description">Ask configured Gemini and/or Claude models to summarize supplied evidence and suggest analyst validation steps. This is an advisory review, not an antivirus scan or an independently verified finding.</p>
+              <label for="ai-evidence-category">Evidence type</label><select id="ai-evidence-category"><option value="phishing email">Phishing email</option><option value="URL">URL</option><option value="security log">Security log</option><option value="incident notes">Incident notes</option><option value="indicator summary">Indicator summary</option></select>
+              <label for="ai-evidence-input">Redacted evidence to review (maximum 12,000 characters)</label><textarea id="ai-evidence-input" maxlength="12000" rows="6" spellcheck="false" placeholder="Paste a small, authorized, redacted excerpt. Remove passwords, API keys, personal data, and confidential details first."></textarea>
+              <div class="ai-provider-options" role="group" aria-label="AI providers to use"><label class="check-label"><input id="ai-use-gemini" type="checkbox" value="gemini"> Gemini</label><label class="check-label"><input id="ai-use-claude" type="checkbox" value="claude"> Claude</label></div>
+              <label class="check-label ai-consent"><input id="ai-data-consent" type="checkbox"> I have removed secrets and personal data. I understand the evidence above will be sent to the selected AI provider(s).</label>
+              <div class="button-row"><button class="button primary" type="button" data-action="ai-review">Review with selected AI</button><button class="button subtle" type="button" data-action="ai-review-clear">Clear evidence</button></div>
+              <div id="ai-review-result" class="result-box" aria-live="polite">No evidence has been sent. Select a provider and confirm data sharing before review.</div>
+              <p class="muted-note">The backend does not save the submitted evidence or model responses. Provider-side handling and billing follow your provider account terms. Do not submit data you are not authorized to share.</p>
+            </article>
             <article class="panel tool-card">
-              <div class="panel-heading"><h2>Scope and limitations</h2><span class="badge">HONEST RESULTS</span></div>
+              <div class="panel-heading"><h2>7 · Scope and limitations</h2><span class="badge">HONEST RESULTS</span></div>
               <ul class="url-guidance"><li>Source IP or account indicators can help trace activity in logs; they do not identify the person behind it.</li><li>Real antivirus needs a maintained scanning engine or trusted service. Local hash/signature heuristics can miss malware.</li><li>This static site cannot watch devices, block threats, encrypt files, or receive background alerts.</li><li>Use approved log sources and verify evidence before taking response actions.</li></ul>
             </article>
           </div>
