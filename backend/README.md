@@ -24,6 +24,7 @@ Gateway routes:
 
 - `GET /api/v1/health` — checks analyzer and MySQL-backed API availability and lists configured provider names.
 - `POST /api/v1/lookup` — submits one URL, public IP, or SHA-256 indicator.
+- `POST /api/v1/ai/analyze` — sends explicitly selected, redacted evidence to configured Gemini and/or Claude providers after the browser consent checkbox is confirmed. The evidence and responses are not written to workspace storage.
 - `GET /api/v1/workspace` — reads the saved snapshot.
 - `PUT /api/v1/workspace` — replaces the snapshot. The browser only calls this after the operator clicks **Upload local workspace**.
 
@@ -36,6 +37,10 @@ Set any of these in `.env`, then restart the stack with `docker compose up -d`:
 - `VIRUSTOTAL_API_KEY` — URL, public IP, and SHA-256 lookups.
 - `GOOGLE_SAFE_BROWSING_API_KEY` — URL lookups.
 - `ABUSEIPDB_API_KEY` — public IP lookups.
+- `GEMINI_API_KEY` — optional Gemini evidence review.
+- `ANTHROPIC_API_KEY` — optional Claude evidence review.
+
+The optional AI models default to `GEMINI_MODEL=gemini-3.8-flash` and `ANTHROPIC_MODEL=claude-sonnet-5-6`; change either value in `.env` if your provider account enables a different model. AI review has a 12,000-character input cap and a gateway limit of 10 AI calls per source address per minute. Provider usage may incur account charges. Evidence is transmitted only after the operator selects a provider and confirms the sharing notice; remove personal data, credentials, and confidential details first. The backend does not retain the evidence or responses, but provider-side processing follows your provider account terms. AI output is advisory and does not prove a file or indicator safe or malicious.
 
 The submitted indicator, including a URL path and query string, is sent to configured providers. File bytes are never sent. Local/reserved URLs and non-public IP addresses are rejected. A provider match is a lead to investigate; a no-match is not proof of safety.
 
