@@ -1,43 +1,59 @@
-# CyberShield Pro — Security Operations Workspace
+# CyberShield Pro
 
-A static, local-first security analysis workspace built with plain HTML, CSS, and vanilla JavaScript. It runs without a build step or backend. Records and settings are stored in the current browser.
+CyberShield Pro is a browser-first security operations workspace. Its existing analysis, records, event triage, response notes, asset inventory, reports, and settings continue to run in the browser. An optional backend adds provider lookups and explicit server backup/restore.
 
-## Available workspace tools
+## Technology
 
-- **Master Dashboard** — live browser-local totals for saved records, active and critical alerts, incidents, assets, and vulnerabilities, with shortcuts to each tool.
-- **Security Events** — review, filter, add, and export local findings and activity.
-- **Threat Detection** — inspect supplied authentication logs, event records, file indicators, and sensitive-data patterns.
-- **Phishing Detection** — review supplied email text, website details, URLs, and data exposure indicators.
-- **URL Security** — inspect a supplied URL and compare it with indicators saved in this workspace.
-- **File Hash Analyzer** — calculate a local SHA-256 digest, inspect file metadata and signatures, and compare local indicators.
-- **IP Reputation** — assess a supplied IPv4 or IPv6 address against local evidence and indicators.
-- **Log Analyzer** — parse supplied log files or text for authentication failures, errors, and security patterns.
-- **Alerts** — triage and update alerts saved by local analysis or entered by the operator.
-- **Vulnerabilities** — review supplied scan evidence, estimate severity, track remediation, and export findings.
-- **Incident Response** — record cases and document containment, removal, recovery, and prevention steps.
-- **Asset Management** — maintain a manually supplied local inventory and its lifecycle/risk notes.
-- **Threat Intelligence** — manage and compare locally supplied indicators and intelligence records.
-- **Reports** — export reports from records stored in this browser.
-- **Settings** — manage a browser-local profile and user register; configure scan limits, in-app notification thresholds, detection defaults, privacy masking, MFA/password/session policy templates, role permission templates, and a local API endpoint inventory; review or export the local audit history.
+- **HTML, CSS, vanilla JavaScript:** responsive operator interface and local analysis tools.
+- **Node.js:** same-origin web/API gateway, bearer-token checks, origin allowlist, request limits, and service routing.
+- **Python / FastAPI:** optional URL, public IP, and SHA-256 reputation lookups through configured providers.
+- **PHP:** private data API between the gateway and database.
+- **MySQL:** manually synchronized workspace snapshots and aggregate sync audit counts.
 
-## Scope and limits
+## Run the static site
 
-The analyzers run in the browser on evidence the operator supplies. They do not continuously monitor a computer or network, identify a person behind an IP address, execute or quarantine a file, verify a website with an external reputation service, or provide a malware verdict. A heuristic match is a review lead; no match does not establish safety. User, role, MFA, password, and session entries are local policy templates; this app has no identity provider and does not enforce login or access controls. API endpoints are inventory labels only and are never contacted. The audit log is browser-local, limited to recent workspace actions, and is not tamper-proof.
+Open `index.html` in a current browser, or use VS Code Live Server. The static site does not need Node, PHP, Python, MySQL, Docker, a build step, or package installation. Browser-local records stay in that browser until you explicitly upload a snapshot.
 
-## Run locally
+## Run the optional backend locally
 
-Open `index.html` in a current browser, or open this folder in VS Code and use a static preview extension such as Live Server. No package installation or build command is required. Keep `index.html`, `styles.css`, and `script.js` together in the same folder.
+Install Docker Desktop with Docker Compose, then open PowerShell in the `backend` folder:
 
-## Publish with GitHub Pages
+```powershell
+Copy-Item .env.example .env
+```
 
-1. Upload `index.html`, `styles.css`, and `script.js` to the repository root. `README.md` is optional for the site to run.
+Open `backend/.env` and replace all four `REPLACE_WITH_...` values with separate random values. A 64-character hexadecimal value works for these secrets. Set provider API keys only if you want the matching external lookups. Keep `.env` private; it is ignored by Git.
+
+Start the services:
+
+```powershell
+docker compose up --build -d
+```
+
+Open `http://localhost:8080`. In **Settings → Backend connection**, enter that URL and the `CYBERSHIELD_API_TOKEN` value from `.env`, then connect. Provider API keys remain on the backend. Upload and restore are manual actions; connect alone does not sync workspace records.
+
+For logs and shutdown, run these from `backend`:
+
+```powershell
+docker compose logs -f gateway analyzer data-api
+docker compose down
+```
+
+The MySQL volume remains after `docker compose down`. This local Compose configuration binds the gateway to localhost only. For a public backend, use a server with HTTPS and a reverse proxy, allow only the required browser origins, and keep the database, Python analyzer, and PHP API private. GitHub Pages runs only the HTML/CSS/JavaScript frontend; it does not run Python, Node.js, PHP, or MySQL.
+
+## Live provider checks
+
+The Python service supports VirusTotal for URLs, public IPs, and SHA-256 values; Google Safe Browsing for URLs; and AbuseIPDB for public IPs. Add the relevant key to the backend `.env` and restart the stack. The complete submitted indicator is sent to the enabled provider. File bytes are not uploaded. Private IPs and local/reserved hostnames are rejected for external lookup. A provider match needs analyst review, and no match does not establish safety.
+
+## Scope
+
+This is a personal learning and triage workspace, not a managed SOC, antivirus engine, EDR agent, network sensor, or production identity system. Most existing tools analyze evidence supplied by the operator and store data in the browser. The backend does not monitor a device or network continuously, quarantine files, enforce the local user/role/password/MFA templates, or provide multi-user tenant isolation. Do not treat local heuristics or an external provider no-match as proof that an item is safe.
+
+## Publish the frontend on GitHub Pages
+
+1. Keep `index.html`, `styles.css`, and `script.js` at the repository root.
 2. In GitHub, open **Settings → Pages**.
-3. Choose **Deploy from a branch**, select the branch containing the files, and choose `/(root)`.
-4. Save and open the published Pages address.
+3. Choose **Deploy from a branch**, select the branch, and set the folder to `/(root)`.
+4. Save and open the Pages URL.
 
-The site is static, so browser-local records stay in each visitor’s browser and do not sync between devices. Use the workspace backup control to download a JSON backup before clearing browser data.
-
-## Use with Google Sites
-
-Google Sites can link to or embed a publicly hosted static page. Upload the three site files to a static host first, then add the published address to Google Sites. The site does not require a server API.
-
+The `backend/` folder is source code for a separately hosted Docker backend; GitHub Pages will not start those services. Configure the Pages origin in the backend `ALLOWED_ORIGINS` value before connecting the browser app to that backend.
