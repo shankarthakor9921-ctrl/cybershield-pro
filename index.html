@@ -82,9 +82,22 @@
             <article class="panel dashboard-panel dashboard-status-panel">
               <div class="panel-heading"><div><h2>Workspace status</h2><p>Data source and analysis scope</p></div><span class="dashboard-status-pill"><i></i> BROWSER-LOCAL</span></div>
               <div class="dashboard-status-list"><div><span>Event records</span><strong id="dashboard-status-events">0</strong></div><div><span>Indicators saved</span><strong id="dashboard-status-indicators">0</strong></div><div><span>Incidents tracked</span><strong id="dashboard-status-incidents">0</strong></div><div><span>Assets inventoried</span><strong id="dashboard-status-assets">0</strong></div></div>
-              <p class="dashboard-scope-note">Analysis runs only on evidence you provide to a tool. No background scan or external lookup is connected.</p>
+              <p class="dashboard-scope-note">Analysis uses evidence you provide. Provider checks are manual; no background scan runs.</p>
             </article>
           </div>
+          <article class="panel stack-health-panel" aria-labelledby="stack-health-heading">
+            <div class="panel-heading"><div><h2 id="stack-health-heading">Workspace technology stack</h2><p>Frontend features run in this browser; backend services need a configured connection.</p></div><button class="mini-button" type="button" data-view="settings">Configure backend →</button></div>
+            <div class="stack-health-grid" aria-live="polite">
+              <article class="stack-service" data-state="ready"><span class="stack-language">HTML</span><strong>Workspace UI</strong><small>Accessible page structure</small><b class="stack-state">Ready</b></article>
+              <article class="stack-service" data-state="ready"><span class="stack-language">CSS</span><strong>Responsive layout</strong><small>Theme and compact panels</small><b class="stack-state">Ready</b></article>
+              <article class="stack-service" data-state="ready"><span class="stack-language">JavaScript</span><strong>Security tools</strong><small>Local analysis and workflows</small><b class="stack-state">Ready</b></article>
+              <article class="stack-service" data-service="node" data-state="not-connected"><span class="stack-language">Node.js</span><strong>API gateway</strong><small>Auth, routing, request limits</small><b class="stack-state" id="stack-service-node">Not connected</b></article>
+              <article class="stack-service" data-service="python" data-state="not-connected"><span class="stack-language">Python</span><strong>Provider analyzer</strong><small>URL, public IP, SHA-256 lookup</small><b class="stack-state" id="stack-service-python">Not connected</b></article>
+              <article class="stack-service" data-service="php" data-state="not-connected"><span class="stack-language">PHP</span><strong>Data API</strong><small>Authenticated workspace access</small><b class="stack-state" id="stack-service-php">Not connected</b></article>
+              <article class="stack-service" data-service="mysql" data-state="not-connected"><span class="stack-language">MySQL</span><strong>Workspace storage</strong><small>Manual snapshot sync</small><b class="stack-state" id="stack-service-mysql">Not connected</b></article>
+            </div>
+            <p class="stack-health-note" id="dashboard-backend-note">Provider lookups and server storage are unavailable until a backend is connected. No background monitoring runs.</p>
+          </article>
           <div class="dashboard-overview-grid dashboard-records-grid">
             <article class="panel dashboard-panel">
               <div class="panel-heading"><div><h2>Recent security records</h2><p>Latest observations and saved events</p></div><button type="button" class="mini-button" data-view="events">Open events →</button></div>
@@ -237,6 +250,15 @@
 
         <section class="view" id="view-url" data-title="URL Security">
           <div class="page-heading"><div><p class="eyebrow">WEB / URL RISK REVIEW</p><h1>URL Security Scan</h1><p class="subheading">Five independent local URL checks. Enter the URL in the feature you want to run; the website is never opened automatically.</p></div></div>
+          <article class="panel provider-lookup-panel tool-provider-panel">
+            <div class="panel-heading"><h2>Live URL reputation</h2><span class="badge" id="url-provider-coverage">BACKEND REQUIRED</span></div>
+            <p class="tool-description">Send a URL to configured reputation providers through the secured backend. The full URL, including its path and query, is shared with enabled providers.</p>
+            <form id="url-provider-form" class="provider-lookup-form" data-provider-type="url" data-provider-output="url-provider-result">
+              <label>URL to check<input name="value" type="url" maxlength="2048" autocomplete="off" spellcheck="false" required placeholder="https://example.com/path"></label>
+              <button class="button primary" type="submit">Check live providers</button>
+            </form>
+            <div id="url-provider-result" class="result-box" aria-live="polite">No live provider lookup has run.</div>
+          </article>
           <div class="tool-grid">
             <article class="panel tool-card"><div class="panel-heading"><h2>1 · Phishing detection</h2><span class="badge">LOOK-ALIKE SIGNALS</span></div><p class="tool-description">Check for brand look-alike hostnames, Punycode, URL shorteners, credential-bait paths, and redirect parameters.</p><label for="url-phishing-input">URL to review</label><input id="url-phishing-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login"><div class="button-row"><button class="button primary" data-action="url-phishing-scan">Detect phishing clues</button><button class="button subtle" data-action="url-phishing-clear">Clear</button></div><div id="url-phishing-result" class="result-box" aria-live="polite">Phishing-related URL clues will appear here.</div></article>
             <article class="panel tool-card"><div class="panel-heading"><h2>2 · Malware URL detection</h2><span class="badge">URL ONLY</span></div><p class="tool-description">Review a URL for executable/download paths and known local URL/domain indicators. This does not download or inspect any file.</p><label for="url-malware-input">URL to review</label><input id="url-malware-input" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/download"><div class="button-row"><button class="button primary" data-action="url-malware-scan">Check malware signals</button><button class="button subtle" data-action="url-malware-clear">Clear</button></div><div id="url-malware-result" class="result-box" aria-live="polite">Malware-related URL indicators will appear here.</div></article>
@@ -255,7 +277,8 @@
             <article class="panel tool-card"><div class="panel-heading"><h2>3 · Malware indicator triage</h2><span class="badge">LOCAL HEURISTICS</span></div><p class="tool-description">Check SHA-256 against active local indicators, test for the harmless EICAR marker, and review executable or extension/signature clues.</p><label for="malware-file-input">Choose a file for local checks</label><input id="malware-file-input" type="file"><div class="button-row"><button class="button primary" data-action="check-file-malware">Check indicators</button><button class="button subtle" data-action="clear-file-malware">Clear</button></div><div id="malware-result" class="result-box" aria-live="polite">No file is scanned until you select it and run the check.</div></article>
             <article class="panel tool-card"><div class="panel-heading"><h2>4 · Hash comparison</h2><span class="badge">TWO FILES · LOCAL</span></div><p class="tool-description">Calculate both SHA-256 values and compare them. Matching hashes indicate matching file bytes with extremely high confidence.</p><label for="compare-file-a">First file</label><input id="compare-file-a" type="file"><label for="compare-file-b">Second file</label><input id="compare-file-b" type="file"><div class="button-row"><button class="button primary" data-action="compare-file-hashes">Compare files</button><button class="button subtle" data-action="clear-file-compare">Clear</button></div><div id="comparison-result" class="result-box" aria-live="polite">Select two files to compare their hashes.</div></article>
             <article class="panel tool-card"><div class="panel-heading"><h2>5 · File identification</h2><span class="badge">SIGNATURE CHECK</span></div><p class="tool-description">Identify common types from file header bytes (magic numbers), then compare the signature with the filename extension and browser MIME hint.</p><label for="identify-file-input">Choose a file to identify</label><input id="identify-file-input" type="file"><div class="button-row"><button class="button primary" data-action="identify-file">Identify file type</button><button class="button subtle" data-action="clear-file-identify">Clear</button></div><div id="identify-result" class="result-box" aria-live="polite">Select a file to inspect its header signature.</div></article>
-            <article class="panel tool-card"><div class="panel-heading"><h2>Result limits</h2><span class="badge">INTERPRET CAREFULLY</span></div><ul class="url-guidance"><li>A matching trusted reference hash indicates the file bytes match that baseline; it does not prove the source is trustworthy.</li><li>A local malware-indicator match is useful evidence to investigate. No match does not prove a file safe.</li><li>Signature identification is best-effort; formats may share containers, and extensions/MIME labels can be changed.</li><li>This static browser tool is not an antivirus engine. It does not unpack archives, execute files, or query live multi-engine reputation.</li></ul></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>6 · Live hash reputation</h2><span class="badge" id="hash-provider-coverage">BACKEND REQUIRED</span></div><p class="tool-description">Check a SHA-256 digest with configured providers. Only the digest is sent; file bytes are never uploaded.</p><form id="hash-provider-form" class="settings-form" data-provider-type="sha256" data-provider-output="hash-provider-result"><label>SHA-256 digest<input name="value" maxlength="64" autocomplete="off" spellcheck="false" required placeholder="64 hexadecimal characters"></label><button class="button primary" type="submit">Check hash providers</button></form><div id="hash-provider-result" class="result-box" aria-live="polite">No provider lookup has run.</div></article>
+            <article class="panel tool-card"><div class="panel-heading"><h2>Result limits</h2><span class="badge">INTERPRET CAREFULLY</span></div><ul class="url-guidance"><li>A matching trusted reference hash indicates the file bytes match that baseline; it does not prove the source is trustworthy.</li><li>A local malware-indicator match is useful evidence to investigate. No match does not prove a file safe.</li><li>Signature identification is best-effort; formats may share containers, and extensions/MIME labels can be changed.</li><li>The browser-side file check is not an antivirus engine: it does not unpack archives or execute files. The separate live lookup sends only a SHA-256 digest when configured.</li></ul></article>
           </div>
         </section>
 
@@ -264,7 +287,7 @@
             <div>
               <p class="eyebrow">NETWORK / THREAT INTELLIGENCE</p>
               <h1>IP Reputation</h1>
-              <p class="subheading">Check one address against your IP lists and security events. All five checks run in this browser.</p>
+              <p class="subheading">Run local list and event checks, then optionally query configured external IP reputation providers.</p>
             </div>
           </div>
           <article class="panel tool-card ip-lookup">
@@ -276,10 +299,12 @@
                   <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
                   Check IP
                 </button>
+                <button class="button subtle" id="ip-provider-lookup" type="button">Check live providers</button>
                 <button class="button subtle" type="reset">Clear</button>
               </div>
               <p id="reputation-message" role="status">Enter an address to see its local reputation. No external lookup runs.</p>
             </form>
+            <div id="ip-provider-result" class="result-box" aria-live="polite">No live IP provider lookup has run.</div>
             <details class="ip-sources">
               <summary>IP lists <span id="ip-coverage"></span></summary>
               <p>Save individual addresses in Threat Intelligence or load a trusted text list for this tab. Use one IPv4 or IPv6 address per line, up to 2 MB. Each category holds one file.</p>
