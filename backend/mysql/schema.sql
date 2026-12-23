@@ -1,0 +1,26 @@
+CREATE DATABASE IF NOT EXISTS cybershield CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+
+USE cybershield;
+
+CREATE TABLE IF NOT EXISTS workspace_snapshots (
+  workspace_id VARCHAR(120) NOT NULL,
+  state_json JSON NOT NULL,
+  version BIGINT UNSIGNED NOT NULL DEFAULT 1,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (workspace_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS workspace_audit (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  workspace_id VARCHAR(120) NOT NULL,
+  action VARCHAR(40) NOT NULL,
+  event_count INT UNSIGNED NOT NULL DEFAULT 0,
+  incident_count INT UNSIGNED NOT NULL DEFAULT 0,
+  asset_count INT UNSIGNED NOT NULL DEFAULT 0,
+  vulnerability_count INT UNSIGNED NOT NULL DEFAULT 0,
+  indicator_count INT UNSIGNED NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_workspace_audit_time (workspace_id, created_at)
+) ENGINE=InnoDB;
+
