@@ -67,7 +67,7 @@
   const emptyState = () => ({ events: [], observations: [], incidents: [], assets: [], vulnerabilities: [], indicators: [], activity: [], playbooks: [], automationRuns: [], forensicEvidence: [], forensicLedger: [], settings: defaultSettings() });
   let workspaceStorageStatus = 'Browser storage ready';
   let state = loadState();
-  let backendStatus = { state: 'local', message: 'Backend is not connected. Local browser tools remain available.', providers: [], services: { node: 'not-connected', python: 'not-connected', php: 'not-connected', mysql: 'not-connected' } };
+  let backendStatus = { state: 'local', message: 'Backend is not connected. Local browser tools remain available.', providers: [], aiProviders: [], services: { node: 'not-connected', python: 'not-connected', php: 'not-connected', mysql: 'not-connected' } };
   const BACKEND_TOKEN_KEY = 'cybershield.backend.session-token';
   let toastTimer;
   let dialogKind = '';
@@ -128,13 +128,13 @@
     catch { return ''; }
   }
 
-  function setBackendStatus(status, message, providers = [], services = null) {
+  function setBackendStatus(status, message, providers = [], services = null, aiProviders = backendStatus.aiProviders || []) {
     const fallbackServices = status === 'checking'
       ? { node: 'checking', python: 'checking', php: 'checking', mysql: 'checking' }
       : status === 'connected'
         ? backendStatus.services
         : { node: 'unavailable', python: 'unavailable', php: 'unavailable', mysql: 'unavailable' };
-    backendStatus = { state: status, message, providers: Array.isArray(providers) ? providers : [], services: services || fallbackServices };
+    backendStatus = { state: status, message, providers: Array.isArray(providers) ? providers : [], aiProviders: Array.isArray(aiProviders) ? aiProviders : [], services: services || fallbackServices };
     renderBackendStatus();
   }
 
@@ -160,6 +160,11 @@
       ? 'BACKEND REQUIRED'
       : backendStatus.providers.length ? `${backendStatus.providers.length} PROVIDER${backendStatus.providers.length === 1 ? '' : 'S'} CONFIGURED` : 'NO PROVIDERS CONFIGURED';
     for (const providerBadge of providerBadges) providerBadge.textContent = providerLabel;
+    const aiBadge = document.querySelector('#ai-provider-status');
+    if (aiBadge) {
+      const configured = backendStatus.aiProviders || [];
+      aiBadge.textContent = backendStatus.state !== 'connected' ? 'BACKEND REQUIRED' : configured.length ? configured.map((name) => name.toUpperCase()).join(' + ') + ' READY' : 'AI KEYS NOT CONFIGURED';
+    }
 
     const serviceLabels = { online: 'Online', ready: 'Ready', checking: 'Checking', unavailable: 'Unavailable', 'not-connected': 'Not connected' };
     for (const key of ['node', 'python', 'php', 'mysql']) {
@@ -192,7 +197,7 @@
       mode: 'cors',
       credentials: 'omit',
       cache: 'no-store',
-      signal: AbortSignal.timeout(12000)
+      signal: AbortSignal.timeout(options.timeoutMs || 12000)
     });
     let payload = {};
     try { payload = await response.json(); } catch { payload = {}; }
@@ -205,6 +210,7 @@
     try {
       const health = await backendRequest('/api/v1/health');
       const providers = Array.isArray(health.providers) ? health.providers : [];
+      const aiProviders = Array.isArray(health.ai_providers) ? health.ai_providers : [];
       const storage = health.storage?.status === 'ok' ? 'MySQL connected' : 'MySQL unavailable';
       const analyzer = health.analyzer?.status === 'ok' ? 'Python analyzer ready' : 'Python analyzer unavailable';
       const providerSummary = providers.length ? `${providers.length} provider key${providers.length === 1 ? '' : 's'} configured` : 'no external provider keys configured';
@@ -214,7 +220,7 @@
         php: health.storage?.status === 'ok' ? 'online' : 'unavailable',
         mysql: health.storage?.status === 'ok' ? 'online' : 'unavailable'
       };
-      setBackendStatus('connected', `Connected to ${state.settings.backendBaseUrl}. ${storage}; ${analyzer}; ${providerSummary}.`, providers, services);
+      setBackendStatus('connected', `Connected to ${state.settings.backendBaseUrl}. ${storage}; ${analyzer}; ${providerSummary}.`, providers, services, aiProviders);
     } catch (error) {
       setBackendStatus('error', error.message || 'Backend health check failed.');
       throw error;
@@ -318,6 +324,41 @@
   async function runIpProviderLookup() {
     const indicator = document.querySelector('#reputation-address')?.value.trim() || '';
     await requestProviderLookup('ip', indicator, document.querySelector('#ip-provider-result'));
+  }
+
+  async function runAIReview() {
+    const output = document.querySelector('#ai-review-result');
+    const button = document.querySelector('[data-action="ai-review"]');
+    const evidence = document.querySelector('#ai-evidence-input')?.value || '';
+    const providers = ['gemini', 'claude'].filter((name) => document.querySelector(`#ai-use-${name}`)?.checked);
+    if (!evidence.trim()) { output.textContent = 'Add a short, authorized, redacted evidence excerpt first.'; return; }
+    if (!providers.length) { output.textContent = 'Select Gemini, Claude, or both.'; return; }
+    if (!document.querySelector('#ai-data-consent')?.checked) { output.textContent = 'Confirm the data-sharing notice before sending this evidence.'; return; }
+    if (evidence.length > 12000) { output.textContent = 'Evidence exceeds the 12,000-character limit.'; return; }
+    button.disabled = true;
+    output.textContent = 'Sending the confirmed evidence to selected provider(s)…';
+    try {
+      const result = await backendRequest('/api/v1/ai/analyze', {
+        method: 'POST', timeoutMs: 65000,
+        body: { category: document.querySelector('#ai-evidence-category').value, evidence, providers, data_share_confirmed: true }
+      });
+      const rows = Array.isArray(result.results) ? result.results : [];
+      output.innerHTML = rows.length ? rows.map((item) => item.status === 'ok'
+        ? `<section class="ai-response-block"><h3>${escapeHTML(item.name)}${item.model ? ` · ${escapeHTML(item.model)}` : ''}</h3><pre class="ai-response">${escapeHTML(item.text || '')}</pre></section>`
+        : `<section class="ai-response-block"><h3>${escapeHTML(item.name || 'Provider')} · ${escapeHTML(item.status || 'unavailable')}</h3><p>${escapeHTML(item.detail || 'No analysis returned.')}</p></section>`).join('')
+        : '<p>No provider returned an analysis.</p>';
+      output.insertAdjacentHTML('beforeend', `<small>Reviewed ${escapeHTML(result.analyzed_at || timestamp())}. This result is advisory and was not saved in the workspace.</small>`);
+    } catch (error) {
+      output.textContent = error.message || 'AI evidence review failed. Check the backend and provider setup.';
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function clearAIReview() {
+    document.querySelector('#ai-evidence-input').value = '';
+    document.querySelector('#ai-data-consent').checked = false;
+    document.querySelector('#ai-review-result').textContent = 'No evidence has been sent. Select a provider and confirm data sharing before review.';
   }
 
   function escapeHTML(value) {
@@ -3772,6 +3813,8 @@
         'backend-upload': uploadWorkspace,
         'backend-restore': restoreWorkspace,
         'backend-disconnect': disconnectBackend,
+        'ai-review': runAIReview,
+        'ai-review-clear': clearAIReview,
         'header-alerts-toggle': () => {
           const button = document.querySelector('#header-alert-button');
           const panel = document.querySelector('#header-alert-panel');
