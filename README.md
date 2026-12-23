@@ -24,7 +24,7 @@ Install Docker Desktop with Docker Compose, then open PowerShell in the `backend
 Copy-Item .env.example .env
 ```
 
-Open `backend/.env` and replace all four `REPLACE_WITH_...` values with separate random values. A 64-character hexadecimal value works for these secrets. Set provider API keys only if you want the matching external lookups. Keep `.env` private; it is ignored by Git.
+Open `backend/.env` and replace all four `REPLACE_WITH_...` values with separate random values. A 64-character hexadecimal value works for these secrets. Set provider API keys only if you want the matching external lookups. For optional AI evidence review, create keys in [Google AI Studio](https://aistudio.google.com/app/apikey) and the [Anthropic Console](https://console.anthropic.com/settings/keys), then enter them directly in local `backend/.env` as `GEMINI_API_KEY` and `ANTHROPIC_API_KEY`. Do not paste keys into chat, browser JavaScript, or GitHub. Keep `.env` private; it is ignored by Git.
 
 Start the services:
 
@@ -46,6 +46,8 @@ The MySQL volume remains after `docker compose down`. This local Compose configu
 ## Live provider checks
 
 The Python service supports VirusTotal for URLs, public IPs, and SHA-256 values; Google Safe Browsing for URLs; and AbuseIPDB for public IPs. Add the relevant key to the backend `.env` and restart the stack. The complete submitted indicator is sent to the enabled provider. File bytes are not uploaded. Private IPs and local/reserved hostnames are rejected for external lookup. A provider match needs analyst review, and no match does not establish safety.
+
+The Threat Detection page also has optional Gemini/Claude evidence review. It sends only the text the operator pastes after selecting a provider and confirming the data-sharing checkbox. It does not save evidence or results in workspace storage, but the selected provider processes the text under that account's terms and may bill API usage. Redact credentials and personal or confidential information first. GitHub Pages cannot run the backend; AI review requires a separately running or hosted backend with keys set server-side.
 
 ## Scope
 
