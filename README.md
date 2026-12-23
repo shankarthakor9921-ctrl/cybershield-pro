@@ -10,6 +10,8 @@ CyberShield Pro is a browser-first security operations workspace. Its existing a
 - **PHP:** private data API between the gateway and database.
 - **MySQL:** manually synchronized workspace snapshots and aggregate sync audit counts.
 
+The dashboard now shows readiness for all seven technologies. URL Security, IP Reputation, File Hash Analyzer, and Threat Intelligence expose provider lookup workflows that use the same Python analyzer through the Node.js gateway. PHP and MySQL status appears after an authenticated backend health check.
+
 ## Run the static site
 
 Open `index.html` in a current browser, or use VS Code Live Server. The static site does not need Node, PHP, Python, MySQL, Docker, a build step, or package installation. Browser-local records stay in that browser until you explicitly upload a snapshot.
