@@ -29,7 +29,8 @@
     security: { redactAuditIdentifiers: false },
     scan: { fileLimitMb: 25, logLimitMb: 2 },
     system: { dateTimeMode: 'local', compactLayout: false },
-    apiIntegrations: []
+    apiIntegrations: [],
+    backendBaseUrl: ''
   });
 
   function normalizeSettings(value = {}) {
@@ -58,13 +59,16 @@
         logLimitMb: [1, 2, 4].includes(Number(stored.scan?.logLimitMb)) ? Number(stored.scan.logLimitMb) : defaults.scan.logLimitMb
       },
       system: { ...defaults.system, ...(stored.system || {}), dateTimeMode: stored.system?.dateTimeMode === 'utc' ? 'utc' : 'local', compactLayout: Boolean(stored.system?.compactLayout) },
-      apiIntegrations: Array.isArray(stored.apiIntegrations) ? stored.apiIntegrations.filter((item) => item && typeof item === 'object' && !Array.isArray(item)) : []
+      apiIntegrations: Array.isArray(stored.apiIntegrations) ? stored.apiIntegrations.filter((item) => item && typeof item === 'object' && !Array.isArray(item)) : [],
+      backendBaseUrl: String(stored.backendBaseUrl || '').trim().replace(/\/$/, '')
     };
   }
 
   const emptyState = () => ({ events: [], observations: [], incidents: [], assets: [], vulnerabilities: [], indicators: [], activity: [], playbooks: [], automationRuns: [], forensicEvidence: [], forensicLedger: [], settings: defaultSettings() });
   let workspaceStorageStatus = 'Browser storage ready';
   let state = loadState();
+  let backendStatus = { state: 'local', message: 'Backend is not connected. Local browser tools remain available.', providers: [] };
+  const BACKEND_TOKEN_KEY = 'cybershield.backend.session-token';
   let toastTimer;
   let dialogKind = '';
   let dialogRecordId = '';
@@ -117,6 +121,166 @@
     workspaceStorageStatus = saved ? 'Saved in browser' : 'Save unavailable';
     renderAll();
     return saved;
+  }
+
+  function backendToken() {
+    try { return sessionStorage.getItem(BACKEND_TOKEN_KEY) || ''; }
+    catch { return ''; }
+  }
+
+  function setBackendStatus(status, message, providers = []) {
+    backendStatus = { state: status, message, providers: Array.isArray(providers) ? providers : [] };
+    renderBackendStatus();
+  }
+
+  function renderBackendStatus() {
+    const panel = document.querySelector('#settings-api-list');
+    const badge = document.querySelector('#backend-status-badge');
+    const topBadge = document.querySelector('#connection-pill');
+    const providerBadge = document.querySelector('#provider-coverage-badge');
+    if (panel) {
+      panel.textContent = backendStatus.message;
+      panel.dataset.state = backendStatus.state;
+    }
+    if (badge) {
+      badge.textContent = backendStatus.state === 'connected' ? 'CONNECTED' : backendStatus.state === 'error' ? 'CHECK FAILED' : state.settings.backendBaseUrl ? 'TOKEN REQUIRED' : 'LOCAL ONLY';
+      badge.dataset.state = backendStatus.state;
+    }
+    if (topBadge) {
+      const label = backendStatus.state === 'connected' ? 'BACKEND CONNECTED' : 'LOCAL WORKSPACE';
+      topBadge.innerHTML = `<i></i> ${label}`;
+    }
+    if (providerBadge) {
+      providerBadge.textContent = backendStatus.state !== 'connected'
+        ? 'BACKEND REQUIRED'
+        : backendStatus.providers.length ? `${backendStatus.providers.length} PROVIDER${backendStatus.providers.length === 1 ? '' : 'S'} CONFIGURED` : 'NO PROVIDERS CONFIGURED';
+    }
+  }
+
+  async function backendRequest(path, options = {}) {
+    const baseUrl = state.settings.backendBaseUrl;
+    const token = backendToken();
+    if (!baseUrl) throw new Error('Set the backend URL in Settings first.');
+    if (!token) throw new Error('Paste the session API token in Settings and connect again.');
+    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
+    if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    const response = await fetch(`${baseUrl}${path}`, {
+      method: options.method || 'GET',
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      mode: 'cors',
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(12000)
+    });
+    let payload = {};
+    try { payload = await response.json(); } catch { payload = {}; }
+    if (!response.ok) throw new Error(payload.error || `Backend returned HTTP ${response.status}.`);
+    return payload;
+  }
+
+  async function checkBackendConnection() {
+    setBackendStatus('checking', 'Checking authenticated backend health…');
+    try {
+      const health = await backendRequest('/api/v1/health');
+      const providers = Array.isArray(health.providers) ? health.providers : [];
+      const storage = health.storage?.status === 'ok' ? 'MySQL connected' : 'MySQL unavailable';
+      const analyzer = health.analyzer?.status === 'ok' ? 'Python analyzer ready' : 'Python analyzer unavailable';
+      const providerSummary = providers.length ? `${providers.length} provider key${providers.length === 1 ? '' : 's'} configured` : 'no external provider keys configured';
+      setBackendStatus('connected', `Connected to ${state.settings.backendBaseUrl}. ${storage}; ${analyzer}; ${providerSummary}.`, providers);
+    } catch (error) {
+      setBackendStatus('error', error.message || 'Backend health check failed.');
+      throw error;
+    }
+  }
+
+  async function connectBackend(event) {
+    event.preventDefault();
+    const target = event.currentTarget;
+    const endpointText = value(target, 'endpoint').trim();
+    const token = value(target, 'token').trim();
+    let endpoint;
+    try {
+      const parsed = new URL(endpointText);
+      const localHttp = parsed.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname);
+      if ((!localHttp && parsed.protocol !== 'https:') || parsed.username || parsed.password || parsed.pathname !== '/' || parsed.search || parsed.hash) throw new Error('Use an HTTPS backend origin, or HTTP on localhost without a path.');
+      endpoint = parsed.href.replace(/\/$/, '');
+    } catch (error) {
+      setBackendStatus('error', error.message || 'Enter a valid backend URL.');
+      return;
+    }
+    if (token.length < 32) return setBackendStatus('error', 'The session API token must contain at least 32 characters.');
+    try { sessionStorage.setItem(BACKEND_TOKEN_KEY, token); }
+    catch { return setBackendStatus('error', 'Session storage is unavailable; the API token cannot be kept safely in this tab.'); }
+    state.settings.backendBaseUrl = endpoint;
+    target.elements.namedItem('token').value = '';
+    persist();
+    try {
+      await checkBackendConnection();
+      logActivity('settings.backend.connect');
+      persist();
+      toast('Backend connected for this browser tab.');
+    } catch (error) {
+      toast(error.message || 'Backend connection failed.', true);
+    }
+  }
+
+  async function uploadWorkspace() {
+    if (!confirm('Upload the complete workspace snapshot to this backend? It includes events, alerts, incidents, assets, vulnerabilities, indicators, activity, and local profile/user-register settings.')) return;
+    try {
+      const result = await backendRequest('/api/v1/workspace', { method: 'PUT', body: { workspace: state } });
+      setBackendStatus('connected', `Workspace snapshot uploaded. Server version ${result.version || 'saved'} · ${result.updated_at || 'time unavailable'}.`, backendStatus.providers);
+      logActivity('settings.backend.workspace-upload');
+      persist();
+      toast('Workspace snapshot uploaded to the configured backend.');
+    } catch (error) {
+      setBackendStatus('error', error.message || 'Workspace upload failed.');
+      toast(error.message || 'Workspace upload failed.', true);
+    }
+  }
+
+  async function restoreWorkspace() {
+    if (!confirm('Replace this browser’s complete workspace with the server snapshot? Export a backup first if you need the current browser data.')) return;
+    try {
+      const result = await backendRequest('/api/v1/workspace');
+      if (!result.workspace || typeof result.workspace !== 'object') throw new Error('The backend returned no valid workspace snapshot.');
+      const incoming = result.workspace;
+      state = { ...emptyState(), ...incoming, settings: normalizeSettings(incoming.settings) };
+      applyDetectionDefaults();
+      applyScanDefaults();
+      persist();
+      setBackendStatus('connected', `Server workspace restored · version ${result.version || 'unknown'}.`, backendStatus.providers);
+      toast('Server workspace restored in this browser.');
+    } catch (error) {
+      setBackendStatus('error', error.message || 'Workspace restore failed.');
+      toast(error.message || 'Workspace restore failed.', true);
+    }
+  }
+
+  function disconnectBackend() {
+    try { sessionStorage.removeItem(BACKEND_TOKEN_KEY); } catch { /* Session token is already unavailable. */ }
+    setBackendStatus('local', state.settings.backendBaseUrl ? 'Backend URL is saved, but this tab has no active token.' : 'Backend is not connected. Local browser tools remain available.');
+    toast('Backend disconnected from this browser tab.');
+  }
+
+  async function runProviderLookup(event) {
+    event.preventDefault();
+    const formElement = event.currentTarget;
+    const output = document.querySelector('#provider-lookup-result');
+    const type = value(formElement, 'type');
+    const indicator = value(formElement, 'value').trim();
+    output.textContent = 'Checking configured providers…';
+    try {
+      const result = await backendRequest('/api/v1/lookup', { method: 'POST', body: { type, value: indicator } });
+      const providers = Array.isArray(result.results) ? result.results : [];
+      const title = result.verdict === 'malicious' ? 'Provider match requires review' : result.verdict === 'no_match' ? 'No match from the configured providers' : 'Inconclusive provider coverage';
+      const rows = providers.length
+        ? `<ul>${providers.map((provider) => `<li><strong>${escapeHTML(provider.name || 'Provider')}</strong>: ${escapeHTML(provider.status || 'unknown')} — ${escapeHTML(provider.detail || '')}</li>`).join('')}</ul>`
+        : '<p>No provider returned a result.</p>';
+      output.innerHTML = `<div class="result-title">${escapeHTML(title)}</div><p>${escapeHTML(result.summary || 'Review provider coverage and timestamps before making a decision.')}</p>${rows}<small>Checked ${escapeHTML(result.checked_at || timestamp())}. A no-match result does not establish safety.</small>`;
+    } catch (error) {
+      output.textContent = error.message || 'Provider lookup failed.';
+    }
   }
 
   function escapeHTML(value) {
@@ -506,10 +670,9 @@
       ? makeTable(['Display name', 'Email', 'Local role', 'Status', 'Action'], userRows, '')
       : '<div class="empty-message">No local users yet. Add a register entry below.</div>';
 
-    const apiRows = settings.apiIntegrations.map((item) => `<tr><td>${escapeHTML(item.name)}</td><td><code>${escapeHTML(item.endpoint)}</code></td><td>${item.enabled ? 'Active' : 'Inactive'} · unverified</td><td><button class="mini-button" type="button" data-settings-api-toggle="${escapeHTML(item.id)}">Mark ${item.enabled ? 'inactive' : 'active'}</button> <button class="mini-button" type="button" data-settings-api-remove="${escapeHTML(item.id)}">Remove</button></td></tr>`);
-    document.querySelector('#settings-api-list').innerHTML = apiRows.length
-      ? makeTable(['Service', 'Base endpoint', 'Inventory status', 'Action'], apiRows, '')
-      : '<div class="empty-message">No API endpoints in this browser’s local inventory.</div>';
+    const endpointField = document.querySelector('#settings-api-form')?.elements.namedItem('endpoint');
+    if (endpointField) endpointField.value = settings.backendBaseUrl || '';
+    renderBackendStatus();
 
     const permissionLabels = { view: 'View', analyze: 'Analyze', records: 'Manage records', configure: 'Configure', export: 'Export' };
     const permissionRows = Object.entries(settings.accessPolicy).map(([role, scopes]) => `<tr><th scope="row">${escapeHTML(role)}</th>${Object.entries(permissionLabels).map(([key, label]) => `<td><label class="settings-permission-check"><input type="checkbox" name="${escapeHTML(role)}:${key}" aria-label="${escapeHTML(role)}: ${escapeHTML(label)}" ${scopes[key] ? 'checked' : ''}><span>${escapeHTML(label)}</span></label></td>`).join('')}</tr>`);
@@ -526,7 +689,7 @@
       <div class="settings-snapshot-item"><span>Login detection</span><strong>${settings.detection.authThreshold} failures · ${settings.detection.windowMinutes} min</strong></div>
       <div class="settings-snapshot-item"><span>Session policy</span><strong>${settings.sessionPolicy.idleMinutes} min idle · ${settings.sessionPolicy.maxHours} h max</strong></div>
       <div class="settings-snapshot-item"><span>MFA policy</span><strong>${requiredRoles} of 4 roles selected</strong></div>
-      <div class="settings-snapshot-item"><span>Local inventory</span><strong>${settings.users.length} users · ${settings.apiIntegrations.length} endpoints</strong></div>
+      <div class="settings-snapshot-item"><span>Backend connection</span><strong>${settings.backendBaseUrl ? 'URL configured' : 'Not configured'} · ${settings.users.length} local users</strong></div>
       <div class="settings-snapshot-item"><span>Audit history</span><strong>${activity.length.toLocaleString()} local entries</strong></div>`;
   }
 
@@ -670,23 +833,8 @@
       save('System display preferences saved.', `settings.system · ${state.settings.system.dateTimeMode} time · compact ${state.settings.system.compactLayout ? 'on' : 'off'}`);
     });
 
-    form('settings-api-form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      const target = event.currentTarget;
-      const name = value(target, 'name').trim();
-      let endpoint;
-      try {
-        const parsed = new URL(value(target, 'endpoint').trim());
-        if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error('Use a clean HTTPS base URL without credentials, query or fragment.');
-        endpoint = parsed.href.replace(/\/$/, '');
-      } catch (error) {
-        return toast(error.message || 'Enter a valid HTTPS API base endpoint.', true);
-      }
-      if (state.settings.apiIntegrations.some((item) => item.endpoint === endpoint)) return toast('That endpoint is already in the local inventory.', true);
-      state.settings.apiIntegrations.unshift({ id: id(), name, endpoint, enabled: true, addedAt: timestamp(), status: 'unverified' });
-      target.reset();
-      save('Endpoint added to local inventory. No request was sent.', `settings.api.add · ${name}`);
-    });
+    form('settings-api-form').addEventListener('submit', connectBackend);
+    form('provider-lookup-form').addEventListener('submit', runProviderLookup);
 
     form('settings-user-form').addEventListener('submit', (event) => {
       event.preventDefault();
@@ -721,19 +869,6 @@
       if (!button || !user) return;
       user.status = user.status === 'active' ? 'suspended' : 'active';
       save(`Local user entry ${user.status}.`, `settings.user.status · ${user.name} · ${user.status}`);
-    });
-    document.querySelector('#settings-api-list').addEventListener('click', (event) => {
-      const toggle = event.target.closest('[data-settings-api-toggle]');
-      const remove = event.target.closest('[data-settings-api-remove]');
-      const item = state.settings.apiIntegrations.find((entry) => entry.id === (toggle?.dataset.settingsApiToggle || remove?.dataset.settingsApiRemove));
-      if (!item) return;
-      if (toggle) {
-        item.enabled = !item.enabled;
-        save(`API inventory entry marked ${item.enabled ? 'active' : 'inactive'}.`, `settings.api.status · ${item.name} · ${item.enabled ? 'active' : 'inactive'}`);
-      } else if (remove && confirm(`Remove ${item.name} from local inventory?`)) {
-        state.settings.apiIntegrations = state.settings.apiIntegrations.filter((entry) => entry.id !== item.id);
-        save(`API inventory entry ${item.name} removed.`, `settings.api.remove · ${item.name}`);
-      }
     });
   }
 
@@ -3594,6 +3729,9 @@
     if (actionButton) {
       const actions = {
         'add-event': addEventDialog,
+        'backend-upload': uploadWorkspace,
+        'backend-restore': restoreWorkspace,
+        'backend-disconnect': disconnectBackend,
         'header-alerts-toggle': () => {
           const button = document.querySelector('#header-alert-button');
           const panel = document.querySelector('#header-alert-panel');
@@ -3929,5 +4067,5 @@
     ? requestedView : usableRememberedView;
   switchView(initialView);
   renderAll();
+  if (state.settings.backendBaseUrl && backendToken()) checkBackendConnection().catch(() => {});
 })();
-
