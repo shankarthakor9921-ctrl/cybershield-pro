@@ -18,6 +18,7 @@ const allowedOrigins = new Set(
     .filter(Boolean)
 );
 const rateBuckets = new Map();
+const aiRateBuckets = new Map();
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -106,6 +107,31 @@ function withinRateLimit(req, res) {
   return false;
 }
 
+function withinAiRateLimit(req, res) {
+  const key = req.socket.remoteAddress || 'unknown';
+  const now = Date.now();
+  let bucket = aiRateBuckets.get(key);
+  if (aiRateBuckets.size > 10000) {
+    for (const [address, entry] of aiRateBuckets) {
+      if (now - entry.startedAt > 60000) aiRateBuckets.delete(address);
+      if (aiRateBuckets.size <= 8000) break;
+    }
+    bucket = aiRateBuckets.get(key);
+  }
+  if (!bucket && aiRateBuckets.size >= 10000) {
+    sendJson(res, 429, { error: 'AI review capacity is busy. Wait one minute and retry.' });
+    return false;
+  }
+  if (!bucket || now - bucket.startedAt > 60000) {
+    aiRateBuckets.set(key, { startedAt: now, count: 1 });
+    return true;
+  }
+  bucket.count += 1;
+  if (bucket.count <= 10) return true;
+  sendJson(res, 429, { error: 'AI analysis limit reached. Wait one minute before trying again.' });
+  return false;
+}
+
 async function readJson(req) {
   const chunks = [];
   let size = 0;
@@ -129,7 +155,7 @@ async function internalRequest(baseUrl, route, options = {}) {
     method: options.method || 'GET',
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    signal: AbortSignal.timeout(10000)
+    signal: AbortSignal.timeout(options.timeoutMs || 10000)
   });
   let payload = {};
   try { payload = await response.json(); } catch { payload = {}; }
@@ -153,6 +179,7 @@ async function handleApi(req, res, url) {
       analyzer,
       storage,
       providers: Array.isArray(analyzer.providers) ? analyzer.providers : [],
+      ai_providers: Array.isArray(analyzer.ai_providers) ? analyzer.ai_providers : [],
       checked_at: new Date().toISOString()
     });
   }
@@ -160,6 +187,13 @@ async function handleApi(req, res, url) {
   if (req.method === 'POST' && url.pathname === '/api/v1/lookup') {
     const body = await readJson(req);
     const result = await internalRequest(ANALYZER_URL, '/lookup', { method: 'POST', body });
+    return sendJson(res, 200, result);
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/v1/ai/analyze') {
+    if (!withinAiRateLimit(req, res)) return;
+    const body = await readJson(req);
+    const result = await internalRequest(ANALYZER_URL, '/ai/analyze', { method: 'POST', body, timeoutMs: 55000 });
     return sendJson(res, 200, result);
   }
 
