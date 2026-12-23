@@ -67,7 +67,7 @@
   const emptyState = () => ({ events: [], observations: [], incidents: [], assets: [], vulnerabilities: [], indicators: [], activity: [], playbooks: [], automationRuns: [], forensicEvidence: [], forensicLedger: [], settings: defaultSettings() });
   let workspaceStorageStatus = 'Browser storage ready';
   let state = loadState();
-  let backendStatus = { state: 'local', message: 'Backend is not connected. Local browser tools remain available.', providers: [] };
+  let backendStatus = { state: 'local', message: 'Backend is not connected. Local browser tools remain available.', providers: [], services: { node: 'not-connected', python: 'not-connected', php: 'not-connected', mysql: 'not-connected' } };
   const BACKEND_TOKEN_KEY = 'cybershield.backend.session-token';
   let toastTimer;
   let dialogKind = '';
@@ -128,8 +128,13 @@
     catch { return ''; }
   }
 
-  function setBackendStatus(status, message, providers = []) {
-    backendStatus = { state: status, message, providers: Array.isArray(providers) ? providers : [] };
+  function setBackendStatus(status, message, providers = [], services = null) {
+    const fallbackServices = status === 'checking'
+      ? { node: 'checking', python: 'checking', php: 'checking', mysql: 'checking' }
+      : status === 'connected'
+        ? backendStatus.services
+        : { node: 'unavailable', python: 'unavailable', php: 'unavailable', mysql: 'unavailable' };
+    backendStatus = { state: status, message, providers: Array.isArray(providers) ? providers : [], services: services || fallbackServices };
     renderBackendStatus();
   }
 
@@ -137,7 +142,8 @@
     const panel = document.querySelector('#settings-api-list');
     const badge = document.querySelector('#backend-status-badge');
     const topBadge = document.querySelector('#connection-pill');
-    const providerBadge = document.querySelector('#provider-coverage-badge');
+    const providerBadges = ['#provider-coverage-badge', '#url-provider-coverage', '#hash-provider-coverage']
+      .map((selector) => document.querySelector(selector)).filter(Boolean);
     if (panel) {
       panel.textContent = backendStatus.message;
       panel.dataset.state = backendStatus.state;
@@ -150,10 +156,25 @@
       const label = backendStatus.state === 'connected' ? 'BACKEND CONNECTED' : 'LOCAL WORKSPACE';
       topBadge.innerHTML = `<i></i> ${label}`;
     }
-    if (providerBadge) {
-      providerBadge.textContent = backendStatus.state !== 'connected'
-        ? 'BACKEND REQUIRED'
-        : backendStatus.providers.length ? `${backendStatus.providers.length} PROVIDER${backendStatus.providers.length === 1 ? '' : 'S'} CONFIGURED` : 'NO PROVIDERS CONFIGURED';
+    const providerLabel = backendStatus.state !== 'connected'
+      ? 'BACKEND REQUIRED'
+      : backendStatus.providers.length ? `${backendStatus.providers.length} PROVIDER${backendStatus.providers.length === 1 ? '' : 'S'} CONFIGURED` : 'NO PROVIDERS CONFIGURED';
+    for (const providerBadge of providerBadges) providerBadge.textContent = providerLabel;
+
+    const serviceLabels = { online: 'Online', ready: 'Ready', checking: 'Checking', unavailable: 'Unavailable', 'not-connected': 'Not connected' };
+    for (const key of ['node', 'python', 'php', 'mysql']) {
+      const service = document.querySelector(`#stack-service-${key}`);
+      if (!service) continue;
+      const status = backendStatus.services?.[key] || 'not-connected';
+      service.textContent = serviceLabels[status] || 'Unknown';
+      service.closest('.stack-service')?.setAttribute('data-state', status);
+    }
+
+    const dashboardNote = document.querySelector('#dashboard-backend-note');
+    if (dashboardNote) {
+      dashboardNote.textContent = backendStatus.state === 'connected'
+        ? `Node.js gateway connected. Python analyzer: ${serviceLabels[backendStatus.services.python] || 'Unknown'}; PHP data API: ${serviceLabels[backendStatus.services.php] || 'Unknown'}; MySQL: ${serviceLabels[backendStatus.services.mysql] || 'Unknown'}. Workspace sync is manual; no background device or network monitoring runs.`
+        : 'Provider lookups and server storage are unavailable until a backend is connected. No background monitoring runs.';
     }
   }
 
@@ -187,7 +208,13 @@
       const storage = health.storage?.status === 'ok' ? 'MySQL connected' : 'MySQL unavailable';
       const analyzer = health.analyzer?.status === 'ok' ? 'Python analyzer ready' : 'Python analyzer unavailable';
       const providerSummary = providers.length ? `${providers.length} provider key${providers.length === 1 ? '' : 's'} configured` : 'no external provider keys configured';
-      setBackendStatus('connected', `Connected to ${state.settings.backendBaseUrl}. ${storage}; ${analyzer}; ${providerSummary}.`, providers);
+      const services = {
+        node: 'online',
+        python: health.analyzer?.status === 'ok' ? 'online' : 'unavailable',
+        php: health.storage?.status === 'ok' ? 'online' : 'unavailable',
+        mysql: health.storage?.status === 'ok' ? 'online' : 'unavailable'
+      };
+      setBackendStatus('connected', `Connected to ${state.settings.backendBaseUrl}. ${storage}; ${analyzer}; ${providerSummary}.`, providers, services);
     } catch (error) {
       setBackendStatus('error', error.message || 'Backend health check failed.');
       throw error;
@@ -263,12 +290,8 @@
     toast('Backend disconnected from this browser tab.');
   }
 
-  async function runProviderLookup(event) {
-    event.preventDefault();
-    const formElement = event.currentTarget;
-    const output = document.querySelector('#provider-lookup-result');
-    const type = value(formElement, 'type');
-    const indicator = value(formElement, 'value').trim();
+  async function requestProviderLookup(type, indicator, output) {
+    if (!output) return;
     output.textContent = 'Checking configured providers…';
     try {
       const result = await backendRequest('/api/v1/lookup', { method: 'POST', body: { type, value: indicator } });
@@ -281,6 +304,20 @@
     } catch (error) {
       output.textContent = error.message || 'Provider lookup failed.';
     }
+  }
+
+  async function runProviderLookup(event) {
+    event.preventDefault();
+    const formElement = event.currentTarget;
+    const type = formElement.dataset.providerType || value(formElement, 'type');
+    const indicator = value(formElement, 'value').trim();
+    const output = document.querySelector(`#${formElement.dataset.providerOutput || 'provider-lookup-result'}`);
+    await requestProviderLookup(type, indicator, output);
+  }
+
+  async function runIpProviderLookup() {
+    const indicator = document.querySelector('#reputation-address')?.value.trim() || '';
+    await requestProviderLookup('ip', indicator, document.querySelector('#ip-provider-result'));
   }
 
   function escapeHTML(value) {
@@ -835,6 +872,9 @@
 
     form('settings-api-form').addEventListener('submit', connectBackend);
     form('provider-lookup-form').addEventListener('submit', runProviderLookup);
+    form('url-provider-form').addEventListener('submit', runProviderLookup);
+    form('hash-provider-form').addEventListener('submit', runProviderLookup);
+    document.querySelector('#ip-provider-lookup').addEventListener('click', runIpProviderLookup);
 
     form('settings-user-form').addEventListener('submit', (event) => {
       event.preventDefault();
