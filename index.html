@@ -53,7 +53,7 @@
               <div id="header-alert-list"></div>
             </section>
           </div>
-          <span class="local-pill"><i></i> LOCAL WORKSPACE</span>
+          <span class="local-pill" id="connection-pill"><i></i> LOCAL WORKSPACE</span>
           <span class="operator-name" id="operator-name">Local operator</span>
         </div>
       </header>
@@ -639,6 +639,17 @@
               <div id="intel-sweep-results" class="intel-sweep-results" aria-live="polite"></div>
             </article>
           </div>
+          <article class="panel provider-lookup-panel">
+            <div class="panel-heading"><h2>Live provider lookup</h2><span class="badge" id="provider-coverage-badge">BACKEND REQUIRED</span></div>
+            <p class="tool-description">Submit one URL, public IP address, or SHA-256 value to configured reputation providers. File bytes are never sent. A provider match is a review signal; no match does not prove safety.</p>
+            <form id="provider-lookup-form" class="provider-lookup-form">
+              <label>Indicator type<select name="type"><option value="url">URL</option><option value="ip">Public IP address</option><option value="sha256">SHA-256</option></select></label>
+              <label>Indicator value<input name="value" maxlength="2048" autocomplete="off" spellcheck="false" required placeholder="https://example.com or 203.0.113.10 or SHA-256"></label>
+              <button class="button primary" type="submit">Check configured providers</button>
+            </form>
+            <div id="provider-lookup-result" class="result-box" aria-live="polite">No external provider lookup has run.</div>
+            <p class="settings-note">The submitted URL (including its path and query), IP, or hash is sent to your configured backend and enabled providers. File bytes are never sent. Provider API keys stay on the server. Configure the backend in Settings.</p>
+          </article>
           <div class="intel-type-grid">
             <article><b>Malware intelligence</b><span>Store malware family, platform, hashes, source, and analyst context.</span></article>
             <article><b>Threat actor information</b><span>Store actor names, aliases, motivation, target sectors, and reported techniques.</span></article>
@@ -742,14 +753,19 @@
               <p class="settings-note">Stored as a policy template. This static site cannot enforce passwords.</p>
             </article>
               <article class="panel settings-panel settings-panel-wide">
-              <div class="panel-heading"><h2>API settings</h2><span class="badge">LOCAL INVENTORY</span></div>
+              <div class="panel-heading"><h2>Backend connection</h2><span class="badge" id="backend-status-badge">LOCAL ONLY</span></div>
               <form id="settings-api-form" class="settings-form settings-api-form">
-                <label>Service label<input name="name" maxlength="80" required placeholder="Reputation provider"></label>
-                <label>HTTPS base endpoint<input name="endpoint" type="url" maxlength="500" required placeholder="https://api.example.com"></label>
-                <button class="button primary" type="submit">Add endpoint</button>
+                <label>Backend HTTPS URL<input name="endpoint" type="url" maxlength="500" required placeholder="https://soc.example.com or http://localhost:8080"></label>
+                <label>Session API token<input name="token" type="password" minlength="32" maxlength="256" autocomplete="off" required placeholder="Paste the server token for this tab"></label>
+                <button class="button primary" type="submit">Connect and check</button>
               </form>
-              <div id="settings-api-list" class="table-wrap"></div>
-              <p class="settings-note">Endpoints are recorded locally and are not contacted. Never store API secrets here.</p>
+              <div id="settings-api-list" class="backend-connection-status" aria-live="polite">Backend is not connected. Local browser tools remain available.</div>
+              <div class="button-row">
+                <button class="button subtle" type="button" data-action="backend-upload">Upload local workspace</button>
+                <button class="button subtle" type="button" data-action="backend-restore">Restore server workspace</button>
+                <button class="button subtle" type="button" data-action="backend-disconnect">Disconnect</button>
+              </div>
+              <p class="settings-note">Workspace transfer happens only when you click a sync button. The token stays in this browser tab’s session storage and is not included in backups.</p>
             </article>
               <article class="panel settings-panel">
               <div class="panel-heading"><h2>Account settings</h2><span class="badge">LOCAL PROFILE</span></div>
@@ -800,4 +816,3 @@
   <dialog id="record-dialog" aria-labelledby="dialog-title"><form method="dialog" id="record-form"><div class="dialog-heading"><h2 id="dialog-title">Add record</h2><button class="icon-button" type="button" data-dialog-close aria-label="Close dialog">×</button></div><div id="dialog-fields"></div><div class="dialog-actions"><button class="button subtle" type="button" data-dialog-close>Cancel</button><button class="button primary" id="dialog-save" type="submit">Save record</button></div></form></dialog>
 </body>
 </html>
-
